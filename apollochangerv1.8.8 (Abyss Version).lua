@@ -1,60 +1,60 @@
-local v0 = string.char;
-local v1 = string.byte;
-local v2 = string.sub;
-local v3 = bit32 or bit;
-local v4 = (v3 and v3.bxor) or function(v153, v154)
-  v153, v154 = v153 % 4294967296, v154 % 4294967296;
-  local v155, v156 = 0, 1;
-  while (v153 > 0) or (v154 > 0) do
-    local v504, v505 = v153 % 2, v154 % 2;
-    if (v504 ~= v505) then
-      v155 = v155 + v156;
+local stringChar = string.char;
+local stringByte = string.byte;
+local stringSub = string.sub;
+local bitLibrary = bit32 or bit;
+local bitXor = (bitLibrary and bitLibrary.bxor) or function(leftValue, rightValue)
+  leftValue, rightValue = leftValue % 4294967296, rightValue % 4294967296;
+  local result, bitMultiplier = 0, 1;
+  while (leftValue > 0) or (rightValue > 0) do
+    local leftBit, rightBit = leftValue % 2, rightValue % 2;
+    if (leftBit ~= rightBit) then
+      result = result + bitMultiplier;
     end
-    v153, v154, v156 = (v153 - v504) / 2, (v154 - v505) / 2, v156 * 2;
+    leftValue, rightValue, bitMultiplier = (leftValue - leftBit) / 2, (rightValue - rightBit) / 2, bitMultiplier * 2;
   end
-  return v155;
+  return result;
 end;
-local v5 = table.concat;
-local v6 = table.insert;
-local function v7(v157, v158)
-  local v159 = {};
-  for v506 = 1, #v157 do
-    v6(v159, v0(v4(v1(v2(v157, v506, v506 + 1)), v1(v2(v158, 1 + (v506 % #v158), 1 + (v506 % #v158) + 1))) % 256));
+local tableConcat = table.concat;
+local tableInsert = table.insert;
+local function decodeString(encodedText, keyText)
+  local decodedCharacters = {};
+  for characterIndex = 1, #encodedText do
+    tableInsert(decodedCharacters, stringChar(bitXor(stringByte(stringSub(encodedText, characterIndex, characterIndex + 1)), stringByte(stringSub(keyText, 1 + (characterIndex % #keyText), 1 + (characterIndex % #keyText) + 1))) % 256));
   end
-  return v5(v159);
+  return tableConcat(decodedCharacters);
 end
 if not game:IsLoaded() then
   game.Loaded:Wait();
 end
-local v8 = game:GetService("Players");
+local players = game:GetService("Players");
 repeat
   task.wait(0.1 - 0);
-until v8.LocalPlayer ~= nil;
+until players.LocalPlayer ~= nil;
 do
-  local v160 = { [19525351292 - 1899991330] = true };
-  if v160[game.PlaceId] then
+  local blockedPlaceLookup = { [19525351292 - 1899991330] = true };
+  if blockedPlaceLookup[game.PlaceId] then
     task.spawn(function()
       pcall(function()
-        local v758 = 118 - (88 + 30);
-        local v759;
-        local v760;
+        local antiCheatState = 118 - (88 + 30);
+        local blockedScriptNames;
+        local descendantCallback;
         while true do
-          if (v758 == (772 - (720 + 51))) then
-            function v760(v989)
+          if (antiCheatState == (772 - (720 + 51))) then
+            function descendantCallback(descendantScript)
               pcall(function()
-                if (v989:IsA("LocalScript") or v989:IsA("ModuleScript")) then
-                  local v1052 = 0;
-                  local v1053;
+                if (descendantScript:IsA("LocalScript") or descendantScript:IsA("ModuleScript")) then
+                  local scriptLoopState = 0;
+                  local normalizedScriptName;
                   while true do
-                    if (v1052 == (0 - 0)) then
-                      v1053 = v989.Name:lower():gsub("[%s_%-]", "");
-                      if v759[v1053] then
+                    if (scriptLoopState == (0 - 0)) then
+                      normalizedScriptName = descendantScript.Name:lower():gsub("[%s_%-]", "");
+                      if blockedScriptNames[normalizedScriptName] then
                         pcall(function()
-                          v989.Disabled = true;
+                          descendantScript.Disabled = true;
                         end);
                         pcall(function()
                           if hookscript then
-                            hookscript(v989, function()
+                            hookscript(descendantScript, function()
                             end);
                           end
                         end);
@@ -65,39 +65,39 @@ do
                 end
               end);
             end
-            game.DescendantAdded:Connect(v760);
+            game.DescendantAdded:Connect(descendantCallback);
             break;
           end
-          if (v758 == (1776 - (421 + 1355))) then
-            v759 = { ["anticheat"] = true, ["anti-cheat"] = true, ["anticheatclient"] = true, ["detection"] = true, ["moderation"] = true, ["securitycontroller"] = true, ["integritycheck"] = true, ["clientvalidator"] = true, ["playervalidation"] = true, ["checksumvalidator"] = true, ["acmodule"] = true, ["anomalydetector"] = true, ["camerasecurity"] = true };
-            v760 = nil;
-            v758 = 1 - 0;
+          if (antiCheatState == (1776 - (421 + 1355))) then
+            blockedScriptNames = { ["anticheat"] = true, ["anti-cheat"] = true, ["anticheatclient"] = true, ["detection"] = true, ["moderation"] = true, ["securitycontroller"] = true, ["integritycheck"] = true, ["clientvalidator"] = true, ["playervalidation"] = true, ["checksumvalidator"] = true, ["acmodule"] = true, ["anomalydetector"] = true, ["camerasecurity"] = true };
+            descendantCallback = nil;
+            antiCheatState = 1 - 0;
           end
         end
       end);
       pcall(function()
-        local v761 = 0 + 0;
-        local v762;
-        local v763;
+        local networkLoopState = 0 + 0;
+        local networkClient;
+        local blockedNetworkNames;
         while true do
-          if ((1083 - (286 + 797)) == v761) then
-            v762 = game:GetService("NetworkClient");
-            if not v762 then
+          if ((1083 - (286 + 797)) == networkLoopState) then
+            networkClient = game:GetService("NetworkClient");
+            if not networkClient then
               return;
             end
-            v761 = 2 - 1;
+            networkLoopState = 2 - 1;
           end
-          if (v761 == (1 + 0)) then
-            v763 = { ["anticheat"] = true, ["anticheatclient"] = true, ["detection"] = true, ["securitycontroller"] = true, ["integritycheck"] = true, ["clientvalidator"] = true, ["playervalidation"] = true, ["checksumvalidator"] = true, ["acmodule"] = true };
-            v762.ChildAdded:Connect(function(v990)
+          if (networkLoopState == (1 + 0)) then
+            blockedNetworkNames = { ["anticheat"] = true, ["anticheatclient"] = true, ["detection"] = true, ["securitycontroller"] = true, ["integritycheck"] = true, ["clientvalidator"] = true, ["playervalidation"] = true, ["checksumvalidator"] = true, ["acmodule"] = true };
+            networkClient.ChildAdded:Connect(function(networkChild)
               pcall(function()
-                local v1036 = 0;
-                local v1037;
+                local networkChildLoopState = 0;
+                local normalizedNetworkName;
                 while true do
-                  if (v1036 == (0 - 0)) then
-                    v1037 = v990.Name:lower():gsub("[%s_%-]", "");
-                    if v763[v1037] then
-                      v990:Destroy();
+                  if (networkChildLoopState == (0 - 0)) then
+                    normalizedNetworkName = networkChild.Name:lower():gsub("[%s_%-]", "");
+                    if blockedNetworkNames[normalizedNetworkName] then
+                      networkChild:Destroy();
                     end
                     break;
                   end
@@ -109,164 +109,164 @@ do
         end
       end);
       pcall(function()
-        if not v8.LocalPlayer:FindFirstChild("ClientAlert") then
-          local v887 = Instance.new("RemoteEvent");
-          v887.Name = "ClientAlert";
-          v887.Parent = v8.LocalPlayer;
+        if not players.LocalPlayer:FindFirstChild("ClientAlert") then
+          local clientAlert = Instance.new("RemoteEvent");
+          clientAlert.Name = "ClientAlert";
+          clientAlert.Parent = players.LocalPlayer;
         end
       end);
     end);
   end
 end
-local v8 = game:GetService("Players");
-local v9 = game:GetService("TweenService");
-local v10 = game:GetService("ReplicatedStorage");
-local v11 = game:GetService("HttpService");
-local v12 = v8.LocalPlayer;
-local v13 = require(v10.Modules.CosmeticLibrary);
-local v14 = require(v12.PlayerScripts.Controllers.PlayerDataController);
-local v15 = require(v10.Modules.ReplicatedClass);
-local v16 = require(v10.Modules.ItemLibrary);
-local v17;
+local players = game:GetService("Players");
+local tweenService = game:GetService("TweenService");
+local replicatedStorage = game:GetService("ReplicatedStorage");
+local httpService = game:GetService("HttpService");
+local localPlayer = players.LocalPlayer;
+local cosmeticLibrary = require(replicatedStorage.Modules.CosmeticLibrary);
+local playerDataController = require(localPlayer.PlayerScripts.Controllers.PlayerDataController);
+local replicatedClass = require(replicatedStorage.Modules.ReplicatedClass);
+local itemLibrary = require(replicatedStorage.Modules.ItemLibrary);
+local enumLibrary;
 pcall(function()
-  v17 = require(v10.Modules.EnumLibrary);
+  enumLibrary = require(replicatedStorage.Modules.EnumLibrary);
 end);
-local v18 = "apollo_free_config.json";
-local v19 = { ["Skins"] = false, ["Wraps"] = false, ["Charms"] = false, ["MobileButton"] = true, ["IndividualUnlocks"] = { ["Skin"] = {}, ["Wrap"] = {}, ["Charm"] = {} }, ["ToggleKey"] = "RightShift", ["Accent"] = { 614 - (397 + 42), 940 - (24 + 776), 738 - (397 + 86) } };
-local v20 = {};
-local v21 = false;
-local v22 = false;
-local v23 = {};
-local function v24(v161)
-  local v162 = 876 - (423 + 453);
-  local v163;
+local configFileName = "apollo_free_config.json";
+local config = { ["Skins"] = false, ["Wraps"] = false, ["Charms"] = false, ["MobileButton"] = true, ["IndividualUnlocks"] = { ["Skin"] = {}, ["Wrap"] = {}, ["Charm"] = {} }, ["ToggleKey"] = "RightShift", ["Accent"] = { 614 - (397 + 42), 940 - (24 + 776), 738 - (397 + 86) } };
+local equippedCosmetics = {};
+local isMenuOpen = false;
+local isBusy = false;
+local cleanupCallbacks = {};
+local function registerCleanup(cleanupCallback)
+  local cleanupLoopState = 876 - (423 + 453);
+  local cleanupSubState;
   while true do
-    if ((785 - (222 + 563)) == v162) then
-      v163 = 0;
+    if ((785 - (222 + 563)) == cleanupLoopState) then
+      cleanupSubState = 0;
       while true do
-        if (v163 == 0) then
-          table.insert(v23, v161);
-          return v161;
+        if (cleanupSubState == 0) then
+          table.insert(cleanupCallbacks, cleanupCallback);
+          return cleanupCallback;
         end
       end
       break;
     end
   end
 end
-local function v25(v164)
-  for v507, v508 in ipairs(Enum.KeyCode:GetEnumItems()) do
-    if (v508.Name == v164) then
-      return v508;
+local function getKeyCode(keyName)
+  for keyIndex, keyCode in ipairs(Enum.KeyCode:GetEnumItems()) do
+    if (keyCode.Name == keyName) then
+      return keyCode;
     end
   end
   return Enum.KeyCode.RightShift;
 end
-local function v26()
-  local v165 = {};
-  for v509, v510 in pairs(v20) do
-    local v511 = 0 - 0;
+local function serializeEquippedCosmetics()
+  local serializedCosmetics = {};
+  for weaponName, weaponCosmetics in pairs(equippedCosmetics) do
+    local serializeLoopState = 0 - 0;
     while true do
-      if ((0 + 0) == v511) then
-        v165[v509] = {};
-        for v799, v800 in pairs(v510) do
-          if (v800 and v800.Name) then
-            v165[v509][v799] = { ["Name"] = v800.Name, ["Type"] = v800.Type, ["Seed"] = v800.Seed, ["Inverted"] = v800.Inverted, ["OnlyUseFavorites"] = v800.OnlyUseFavorites };
+      if ((0 + 0) == serializeLoopState) then
+        serializedCosmetics[weaponName] = {};
+        for cosmeticSlot, cosmeticData in pairs(weaponCosmetics) do
+          if (cosmeticData and cosmeticData.Name) then
+            serializedCosmetics[weaponName][cosmeticSlot] = { ["Name"] = cosmeticData.Name, ["Type"] = cosmeticData.Type, ["Seed"] = cosmeticData.Seed, ["Inverted"] = cosmeticData.Inverted, ["OnlyUseFavorites"] = cosmeticData.OnlyUseFavorites };
           end
         end
         break;
       end
     end
   end
-  return v165;
+  return serializedCosmetics;
 end
-local function v27()
-  local v166 = 0 + 0;
+local function saveConfig()
+  local saveLoopState = 0 + 0;
   while true do
-    if (v166 == (190 - (23 + 167))) then
+    if (saveLoopState == (190 - (23 + 167))) then
       if not writefile then
         return;
       end
       pcall(function()
-        writefile(v18, v11:JSONEncode({ ["Skins"] = v19.Skins, ["Wraps"] = v19.Wraps, ["Charms"] = v19.Charms, ["MobileButton"] = v19.MobileButton, ["IndividualUnlocks"] = v19.IndividualUnlocks, ["ToggleKey"] = v19.ToggleKey, ["Accent"] = v19.Accent, ["Equipped"] = v26() }));
+        writefile(configFileName, httpService:JSONEncode({ ["Skins"] = config.Skins, ["Wraps"] = config.Wraps, ["Charms"] = config.Charms, ["MobileButton"] = config.MobileButton, ["IndividualUnlocks"] = config.IndividualUnlocks, ["ToggleKey"] = config.ToggleKey, ["Accent"] = config.Accent, ["Equipped"] = serializeEquippedCosmetics() }));
       end);
       break;
     end
   end
 end
-local function v28()
+local function loadConfig()
   if (not readfile or not isfile) then
     return;
   end
   pcall(function()
-    if not isfile(v18) then
+    if not isfile(configFileName) then
       return;
     end
-    local v512 = readfile(v18);
-    if (not v512 or (v512 == "")) then
+    local savedConfigJson = readfile(configFileName);
+    if (not savedConfigJson or (savedConfigJson == "")) then
       return;
     end
-    local v513 = v11:JSONDecode(v512);
-    if (type(v513) ~= "table") then
+    local decodedConfig = httpService:JSONDecode(savedConfigJson);
+    if (type(decodedConfig) ~= "table") then
       return;
     end
-    if (v513.Skins ~= nil) then
-      v19.Skins = v513.Skins;
+    if (decodedConfig.Skins ~= nil) then
+      config.Skins = decodedConfig.Skins;
     end
-    if (v513.Wraps ~= nil) then
-      v19.Wraps = v513.Wraps;
+    if (decodedConfig.Wraps ~= nil) then
+      config.Wraps = decodedConfig.Wraps;
     end
-    if (v513.Charms ~= nil) then
-      v19.Charms = v513.Charms;
+    if (decodedConfig.Charms ~= nil) then
+      config.Charms = decodedConfig.Charms;
     end
-    if (v513.MobileButton ~= nil) then
-      v19.MobileButton = v513.MobileButton;
+    if (decodedConfig.MobileButton ~= nil) then
+      config.MobileButton = decodedConfig.MobileButton;
     end
-    if (type(v513.IndividualUnlocks) == "table") then
-      for v765, v766 in pairs(v513.IndividualUnlocks) do
-        if ((type(v766) == "table") and v19.IndividualUnlocks[v765]) then
-          for v954, v955 in pairs(v766) do
-            v19.IndividualUnlocks[v765][v954] = v955;
+    if (type(decodedConfig.IndividualUnlocks) == "table") then
+      for unlockCategory, categoryUnlocks in pairs(decodedConfig.IndividualUnlocks) do
+        if ((type(categoryUnlocks) == "table") and config.IndividualUnlocks[unlockCategory]) then
+          for unlockName, unlockValue in pairs(categoryUnlocks) do
+            config.IndividualUnlocks[unlockCategory][unlockName] = unlockValue;
           end
         end
       end
     end
-    if v513.ToggleKey then
-      v19.ToggleKey = v513.ToggleKey;
+    if decodedConfig.ToggleKey then
+      config.ToggleKey = decodedConfig.ToggleKey;
     end
-    if ((type(v513.Accent) == "table") and (#v513.Accent == (1193 - (50 + 1140)))) then
-      v19.Accent = v513.Accent;
+    if ((type(decodedConfig.Accent) == "table") and (#decodedConfig.Accent == (1193 - (50 + 1140)))) then
+      config.Accent = decodedConfig.Accent;
     end
-    if (type(v513.Equipped) == "table") then
-      for v767, v768 in pairs(v513.Equipped) do
-        local v769 = 1798 - (690 + 1108);
+    if (type(decodedConfig.Equipped) == "table") then
+      for equippedWeaponName, equippedWeaponCosmetics in pairs(decodedConfig.Equipped) do
+        local loadEquipmentLoopState = 1798 - (690 + 1108);
         while true do
-          if (v769 == (0 + 0)) then
-            v20[v767] = {};
-            for v991, v992 in pairs(v768) do
-              local v993 = 0;
-              local v994;
+          if (loadEquipmentLoopState == (0 + 0)) then
+            equippedCosmetics[equippedWeaponName] = {};
+            for cosmeticSlot, savedCosmetic in pairs(equippedWeaponCosmetics) do
+              local loadedCosmeticLoopState = 0;
+              local cosmeticDefinition;
               while true do
-                if (v993 == (0 + 0)) then
-                  v994 = v13.Cosmetics[v992.Name];
-                  if v994 then
-                    local v1081 = 0 + 0;
-                    local v1082;
+                if (loadedCosmeticLoopState == (0 + 0)) then
+                  cosmeticDefinition = cosmeticLibrary.Cosmetics[savedCosmetic.Name];
+                  if cosmeticDefinition then
+                    local loadCosmeticState = 0 + 0;
+                    local loadedCosmetic;
                     while true do
-                      if (v1081 == 0) then
-                        v1082 = {};
-                        for v1107, v1108 in pairs(v994) do
-                          v1082[v1107] = v1108;
+                      if (loadCosmeticState == 0) then
+                        loadedCosmetic = {};
+                        for cosmeticProperty, cosmeticPropertyValue in pairs(cosmeticDefinition) do
+                          loadedCosmetic[cosmeticProperty] = cosmeticPropertyValue;
                         end
-                        v1081 = 1;
+                        loadCosmeticState = 1;
                       end
-                      if (v1081 == (1 + 0)) then
-                        v1082.Name = v992.Name;
-                        v1082.Type = v992.Type or v991;
-                        v1081 = 598 - (157 + 439);
+                      if (loadCosmeticState == (1 + 0)) then
+                        loadedCosmetic.Name = savedCosmetic.Name;
+                        loadedCosmetic.Type = savedCosmetic.Type or cosmeticSlot;
+                        loadCosmeticState = 598 - (157 + 439);
                       end
-                      if ((850 - (40 + 808)) == v1081) then
-                        v1082.Seed = v992.Seed or math.random(1 + 0, 3824006 - 2824006);
-                        v20[v767][v991] = v1082;
+                      if ((850 - (40 + 808)) == loadCosmeticState) then
+                        loadedCosmetic.Seed = savedCosmetic.Seed or math.random(1 + 0, 3824006 - 2824006);
+                        equippedCosmetics[equippedWeaponName][cosmeticSlot] = loadedCosmetic;
                         break;
                       end
                     end
@@ -282,156 +282,158 @@ local function v28()
     end
   end);
 end
-v28();
-local v29 = Color3.fromRGB(v19.Accent[1 + 0], v19.Accent[2 + 0], v19.Accent[2 + 1]);
-local v30 = v25(v19.ToggleKey);
-local function v31(v167)
-  local v168 = 0;
+loadConfig();
+local accentColor = Color3.fromRGB(config.Accent[1 + 0], config.Accent[2 + 0], config.Accent[2 + 1]);
+local toggleKeyCode = getKeyCode(config.ToggleKey);
+local function getCosmeticCategory(cosmeticTypeName)
+  local categoryLoopState = 0;
   while true do
-    if (v168 == (571 - (47 + 524))) then
-      if (v167 == "Skin") then
+    if (categoryLoopState == (571 - (47 + 524))) then
+      if (cosmeticTypeName == "Skin") then
         return "Skins";
-      elseif ((v167 == "Wrap") or (v167 == "Wrapping")) then
+      elseif ((cosmeticTypeName == "Wrap") or (cosmeticTypeName == "Wrapping")) then
         return "Wraps";
-      elseif (v167 == "Charm") then
+      elseif (cosmeticTypeName == "Charm") then
         return "Charms";
       end
       return nil;
     end
   end
 end
-local function v32(v169)
-  local v170 = 0 + 0;
-  local v171;
-  local v172;
+local function isCosmeticUnlocked(cosmeticName)
+  local unlockLoopState = 0 + 0;
+  local cosmeticDefinition;
+  local cosmeticCategory;
   while true do
-    if (v170 == (0 - 0)) then
-      v171 = v13.Cosmetics[v169];
-      if not v171 then
+    if (unlockLoopState == (0 - 0)) then
+      cosmeticDefinition = cosmeticLibrary.Cosmetics[cosmeticName];
+      if not cosmeticDefinition then
         return false;
       end
-      v170 = 2 - 1;
+      unlockLoopState = 2 - 1;
     end
-    if (v170 == (920 - (782 + 136))) then
-      for v770, v771 in pairs(v19.IndividualUnlocks) do
-        if v771[v169] then
+    if (unlockLoopState == (920 - (782 + 136))) then
+      for unlockCategory, categoryUnlocks in pairs(config.IndividualUnlocks) do
+        if categoryUnlocks[cosmeticName] then
           return true;
         end
       end
       return false;
     end
-    if (v170 == (1 - 0)) then
-      v172 = v31(v171.Type);
-      if (v172 and v19[v172]) then
+    if (unlockLoopState == (1 - 0)) then
+      cosmeticCategory = getCosmeticCategory(cosmeticDefinition.Type);
+      if (cosmeticCategory and config[cosmeticCategory]) then
         return true;
       end
-      v170 = 1173 - (1026 + 145);
+      unlockLoopState = 1173 - (1026 + 145);
     end
   end
 end
-for v173, v174 in ipairs({ "OwnsCosmetic", "OwnsCosmeticNormally", "OwnsCosmeticUniversally", "OwnsCosmeticForWeapon", "OwnsCosmeticForSomething" }) do
-  local v175 = v13[v174];
-  if v175 then
-    v13[v174] = function(v619, ...)
-      for v772, v773 in ipairs({ ... }) do
-        if ((type(v773) == "string") and v13.Cosmetics[v773]) then
-          if v773:find("MISSING_") then
+for cosmeticMethodIndex, cosmeticMethodName in ipairs({ "OwnsCosmetic", "OwnsCosmeticNormally", "OwnsCosmeticUniversally", "OwnsCosmeticForWeapon", "OwnsCosmeticForSomething" }) do
+  local originalCosmeticCheck = cosmeticLibrary[cosmeticMethodName];
+  if originalCosmeticCheck then
+    cosmeticLibrary[cosmeticMethodName] = function(cosmeticCheckTarget, ...)
+      for argumentIndex, argumentValue in ipairs({ ... }) do
+        if ((type(argumentValue) == "string") and cosmeticLibrary.Cosmetics[argumentValue]) then
+          if argumentValue:find("MISSING_") then
             break;
           end
-          if v32(v773) then
+          if isCosmeticUnlocked(argumentValue) then
             return true;
           end
           break;
         end
       end
-      return v175(v619, ...);
+      return originalCosmeticCheck(cosmeticCheckTarget, ...);
     end;
   end
 end
-local v33 = v14.Get;
-v14.Get = function(v176, v177)
-  local v178 = 0;
-  local v179;
+local originalGetData = playerDataController.Get;
+playerDataController.Get = function(playerDataTarget, dataKey)
+  local dataLoopState = 0;
+  local playerData;
   while true do
-    if (v178 == (2 - 1)) then
-      return v179;
+    if (dataLoopState == (2 - 1)) then
+      return playerData;
     end
-    if (v178 == (0 + 0)) then
-      v179 = v33(v176, v177);
-      if (v177 == "CosmeticInventory") then
-        local v801 = 0 - 0;
-        local v802;
+    if (dataLoopState == (0 + 0)) then
+      playerData = originalGetData(playerDataTarget, dataKey);
+      if (dataKey == "CosmeticInventory") then
+        local inventoryLoopState = 0 - 0;
+        local inventoryCopy;
         while true do
-          if (v801 == (0 + 0)) then
-            v802 = {};
-            if v179 then
-              for v1055, v1056 in pairs(v179) do
-                v802[v1055] = v1056;
+          if (inventoryLoopState == (0 + 0)) then
+            inventoryCopy = {};
+            if playerData then
+              for inventoryKey, inventoryValue in pairs(playerData) do
+                inventoryCopy[inventoryKey] = inventoryValue;
               end
             end
-            v801 = 480 - (341 + 138);
+            inventoryLoopState = 480 - (341 + 138);
           end
-          if (v801 == (1 + 0)) then
-            return setmetatable(v802, { ["__index"] = function(v1038, v1039)
-              local v1040 = 0 - 0;
-              while true do
-                if (v1040 == (326 - (89 + 237))) then
-                  if ((type(v1039) == "string") and v32(v1039)) then
-                    return true;
+          if (inventoryLoopState == (1 + 0)) then
+            return setmetatable(inventoryCopy, {
+              ["__index"] = function(inventoryTable, inventoryKey)
+                local inventoryLookupLoopState = 0 - 0;
+                while true do
+                  if (inventoryLookupLoopState == (326 - (89 + 237))) then
+                    if ((type(inventoryKey) == "string") and isCosmeticUnlocked(inventoryKey)) then
+                      return true;
+                    end
+                    if playerData then
+                      return playerData[inventoryKey];
+                    end
+                    inventoryLookupLoopState = 3 - 2;
                   end
-                  if v179 then
-                    return v179[v1039];
+                  if (inventoryLookupLoopState == 1) then
+                    return nil;
                   end
-                  v1040 = 3 - 2;
                 end
-                if (v1040 == 1) then
-                  return nil;
-                end
-              end
-            end });
+              end,
+            });
           end
         end
       end
-      v178 = 1 - 0;
+      dataLoopState = 1 - 0;
     end
   end
 end;
-v24(function()
-  v14.Get = v33;
+registerCleanup(function()
+  playerDataController.Get = originalGetData;
 end);
-local v35 = v14.GetWeaponData;
-if v35 then
-  local v514 = 881 - (581 + 300);
+local originalGetWeaponData = playerDataController.GetWeaponData;
+if originalGetWeaponData then
+  local weaponDataLoopState = 881 - (581 + 300);
   while true do
-    if (v514 == (0 - 0)) then
-      v14.GetWeaponData = function(v803, v804)
-        local v805 = v35(v803, v804);
-        if not v805 then
+    if (weaponDataLoopState == (0 - 0)) then
+      playerDataController.GetWeaponData = function(weaponDataTarget, weaponName)
+        local weaponData = originalGetWeaponData(weaponDataTarget, weaponName);
+        if not weaponData then
           return nil;
         end
-        local v806 = {};
-        for v891, v892 in pairs(v805) do
-          v806[v891] = v892;
+        local modifiedWeaponData = {};
+        for weaponProperty, weaponPropertyValue in pairs(weaponData) do
+          modifiedWeaponData[weaponProperty] = weaponPropertyValue;
         end
-        v806.Name = v804;
-        local v808 = v20[v804];
-        if v808 then
-          for v995, v996 in pairs(v808) do
-            local v997 = 1220 - (855 + 365);
+        modifiedWeaponData.Name = weaponName;
+        local equippedWeaponCosmetics = equippedCosmetics[weaponName];
+        if equippedWeaponCosmetics then
+          for cosmeticSlot, cosmeticData in pairs(equippedWeaponCosmetics) do
+            local weaponDataUpdateLoopState = 1220 - (855 + 365);
             while true do
-              if (v997 == (0 - 0)) then
-                v806[v995] = v996;
-                if v15 then
-                  local v1083 = 0 + 0;
-                  local v1084;
-                  local v1085;
+              if (weaponDataUpdateLoopState == (0 - 0)) then
+                modifiedWeaponData[cosmeticSlot] = cosmeticData;
+                if replicatedClass then
+                  local weaponEnumLoopState = 0 + 0;
+                  local enumLookupSucceeded;
+                  local enumValue;
                   while true do
-                    if (v1083 == (1235 - (1030 + 205))) then
-                      v1084, v1085 = pcall(function()
-                        return v15:ToEnum(v995);
+                    if (weaponEnumLoopState == (1235 - (1030 + 205))) then
+                      enumLookupSucceeded, enumValue = pcall(function()
+                        return replicatedClass:ToEnum(cosmeticSlot);
                       end);
-                      if (v1084 and v1085) then
-                        v806[v1085] = v996;
+                      if (enumLookupSucceeded and enumValue) then
+                        modifiedWeaponData[enumValue] = cosmeticData;
                       end
                       break;
                     end
@@ -442,92 +444,92 @@ if v35 then
             end
           end
         end
-        return v806;
+        return modifiedWeaponData;
       end;
-      v24(function()
-        v14.GetWeaponData = v35;
+      registerCleanup(function()
+        playerDataController.GetWeaponData = originalGetWeaponData;
       end);
       break;
     end
   end
 end
-local v36 = v10:FindFirstChild("Remotes");
-local v37 = v36 and v36:FindFirstChild("Data");
-local v38 = v37 and v37:FindFirstChild("EquipCosmetic");
-if v38 then
-  local v515 = getrawmetatable(game);
-  local v516 = v515.__namecall;
-  setreadonly(v515, false);
-  v515.__namecall = function(v557, ...)
-    local v558 = 0 + 0;
+local networkFolder = replicatedStorage:FindFirstChild("Remotes");
+local remoteFolder = networkFolder and networkFolder:FindFirstChild("Data");
+local cosmeticRemote = remoteFolder and remoteFolder:FindFirstChild("EquipCosmetic");
+if cosmeticRemote then
+  local gameMetatable = getrawmetatable(game);
+  local originalNamecall = gameMetatable.__namecall;
+  setreadonly(gameMetatable, false);
+  gameMetatable.__namecall = function(namecallTarget, ...)
+    local namecallLoopState = 0 + 0;
     while true do
-      if (v558 == (0 + 0)) then
-        if ((v557 == v38) and (getnamecallmethod() == "FireServer")) then
-          local v958 = { ... };
-          local v959, v960, v961, v962 = v958[2 - 1], v958[576 - (489 + 85)], v958[6 - 3], v958[4] or {};
-          local v963 = v13.Cosmetics[v961];
-          if v963 then
-            local v1041 = 0 - 0;
-            local v1042;
+      if (namecallLoopState == (0 + 0)) then
+        if ((namecallTarget == cosmeticRemote) and (getnamecallmethod() == "FireServer")) then
+          local namecallArguments = { ... };
+          local weaponName, cosmeticSlot, cosmeticName, cosmeticOptions = namecallArguments[2 - 1], namecallArguments[576 - (489 + 85)], namecallArguments[6 - 3], namecallArguments[4] or {};
+          local cosmeticDefinition = cosmeticLibrary.Cosmetics[cosmeticName];
+          if cosmeticDefinition then
+            local cosmeticEquipLoopState = 0 - 0;
+            local equippedCosmetic;
             while true do
-              if (v1041 == (7 - 3)) then
-                v27();
+              if (cosmeticEquipLoopState == (7 - 3)) then
+                saveConfig();
                 break;
               end
-              if (v1041 == (0 + 0)) then
-                local v1065 = 0 - 0;
+              if (cosmeticEquipLoopState == (0 + 0)) then
+                local cosmeticCopyLoopState = 0 - 0;
                 while true do
-                  if (v1065 == 1) then
-                    v1041 = 1 + 0;
+                  if (cosmeticCopyLoopState == 1) then
+                    cosmeticEquipLoopState = 1 + 0;
                     break;
                   end
-                  if (v1065 == (69 - (10 + 59))) then
-                    v1042 = {};
-                    for v1102, v1103 in pairs(v963) do
-                      v1042[v1102] = v1103;
+                  if (cosmeticCopyLoopState == (69 - (10 + 59))) then
+                    equippedCosmetic = {};
+                    for cosmeticProperty, cosmeticPropertyValue in pairs(cosmeticDefinition) do
+                      equippedCosmetic[cosmeticProperty] = cosmeticPropertyValue;
                     end
-                    v1065 = 1 + 0;
+                    cosmeticCopyLoopState = 1 + 0;
                   end
                 end
               end
-              if (v1041 == (14 - 11)) then
-                v20[v959] = v20[v959] or {};
-                if ((v961 == "None") or (v961 == "")) then
-                  local v1087 = 0 + 0;
+              if (cosmeticEquipLoopState == (14 - 11)) then
+                equippedCosmetics[weaponName] = equippedCosmetics[weaponName] or {};
+                if ((cosmeticName == "None") or (cosmeticName == "")) then
+                  local cosmeticRemoveLoopState = 0 + 0;
                   while true do
-                    if (v1087 == (1163 - (671 + 492))) then
-                      v20[v959][v960] = nil;
-                      if not next(v20[v959]) then
-                        v20[v959] = nil;
+                    if (cosmeticRemoveLoopState == (1163 - (671 + 492))) then
+                      equippedCosmetics[weaponName][cosmeticSlot] = nil;
+                      if not next(equippedCosmetics[weaponName]) then
+                        equippedCosmetics[weaponName] = nil;
                       end
                       break;
                     end
                   end
                 else
-                  v20[v959][v960] = v1042;
+                  equippedCosmetics[weaponName][cosmeticSlot] = equippedCosmetic;
                 end
-                v1041 = 4 + 0;
+                cosmeticEquipLoopState = 4 + 0;
               end
-              if (v1041 == (1216 - (369 + 846))) then
-                v1042.Name = v961;
-                v1042.Type = v1042.Type or v960;
-                v1041 = 1 + 1;
+              if (cosmeticEquipLoopState == (1216 - (369 + 846))) then
+                equippedCosmetic.Name = cosmeticName;
+                equippedCosmetic.Type = equippedCosmetic.Type or cosmeticSlot;
+                cosmeticEquipLoopState = 1 + 1;
               end
-              if (v1041 == (2 + 0)) then
-                v1042.Seed = v1042.Seed or math.random(1 - 0, 368047 + 631953);
-                if v17 then
+              if (cosmeticEquipLoopState == (2 + 0)) then
+                equippedCosmetic.Seed = equippedCosmetic.Seed or math.random(1 - 0, 368047 + 631953);
+                if enumLibrary then
                   pcall(function()
-                    local v1092 = 0 - 0;
-                    local v1093;
+                    local cosmeticEnumLoopState = 0 - 0;
+                    local cosmeticEnum;
                     while true do
-                      if (v1092 == (1945 - (1036 + 909))) then
-                        v1093 = v17:ToEnum(v961);
-                        if v1093 then
-                          local v1119 = 0 + 0;
+                      if (cosmeticEnumLoopState == (1945 - (1036 + 909))) then
+                        cosmeticEnum = enumLibrary:ToEnum(cosmeticName);
+                        if cosmeticEnum then
+                          local cosmeticEnumAssignLoopState = 0 + 0;
                           while true do
-                            if (v1119 == (0 + 0)) then
-                              v1042.Enum = v1093;
-                              v1042.ObjectID = v1093;
+                            if (cosmeticEnumAssignLoopState == (0 + 0)) then
+                              equippedCosmetic.Enum = cosmeticEnum;
+                              equippedCosmetic.ObjectID = cosmeticEnum;
                               break;
                             end
                           end
@@ -537,116 +539,116 @@ if v38 then
                     end
                   end);
                 end
-                v1041 = 4 - 1;
+                cosmeticEquipLoopState = 4 - 1;
               end
             end
           end
           return;
         end
-        return v516(v557, ...);
+        return originalNamecall(namecallTarget, ...);
       end
     end
   end;
-  setreadonly(v515, true);
-  v24(function()
+  setreadonly(gameMetatable, true);
+  registerCleanup(function()
     pcall(function()
-      setreadonly(v515, false);
-      v515.__namecall = v516;
-      setreadonly(v515, true);
+      setreadonly(gameMetatable, false);
+      gameMetatable.__namecall = originalNamecall;
+      setreadonly(gameMetatable, true);
     end);
   end);
 end
-local v39 = require(v12.PlayerScripts.Modules.ClientReplicatedClasses.ClientFighter.ClientItem);
-local v40 = v39.GetViewModelDetails;
-if v40 then
-  v39.GetViewModelDetails = function(v559, ...)
-    local v560 = 0 - 0;
-    local v561;
-    local v562;
-    local v563;
+local clientItem = require(localPlayer.PlayerScripts.Modules.ClientReplicatedClasses.ClientFighter.ClientItem);
+local originalGetViewModelDetails = clientItem.GetViewModelDetails;
+if originalGetViewModelDetails then
+  clientItem.GetViewModelDetails = function(itemInstance, ...)
+    local viewModelLoopState = 0 - 0;
+    local viewModelDetails;
+    local viewModelOwner;
+    local viewModelName;
     while true do
-      if (v560 == (205 - (11 + 192))) then
-        v563 = v561.ViewModelName or v559.Name;
-        if (v563 and v20[v563] and v20[v563].Skin) then
-          local v964 = v20[v563].Skin.Name;
-          local v965 = {};
-          for v998, v999 in pairs(v561) do
-            v965[v998] = v999;
+      if (viewModelLoopState == (205 - (11 + 192))) then
+        viewModelName = viewModelDetails.ViewModelName or itemInstance.Name;
+        if (viewModelName and equippedCosmetics[viewModelName] and equippedCosmetics[viewModelName].Skin) then
+          local equippedSkinName = equippedCosmetics[viewModelName].Skin.Name;
+          local modifiedViewModelDetails = {};
+          for viewModelProperty, viewModelPropertyValue in pairs(viewModelDetails) do
+            modifiedViewModelDetails[viewModelProperty] = viewModelPropertyValue;
           end
-          v965.ViewModelName = v964;
-          return v965;
+          modifiedViewModelDetails.ViewModelName = equippedSkinName;
+          return modifiedViewModelDetails;
         end
-        v560 = 2 + 1;
+        viewModelLoopState = 2 + 1;
       end
-      if (v560 == (175 - (135 + 40))) then
-        local v810 = 0;
+      if (viewModelLoopState == (175 - (135 + 40))) then
+        local viewModelDetailsLoopState = 0;
         while true do
-          if (v810 == (3 - 2)) then
-            v560 = 2 - 1;
+          if (viewModelDetailsLoopState == (3 - 2)) then
+            viewModelLoopState = 2 - 1;
             break;
           end
-          if (v810 == (0 - 0)) then
-            v561 = v40(v559, ...);
-            if (type(v561) ~= "table") then
-              return v561;
+          if (viewModelDetailsLoopState == (0 - 0)) then
+            viewModelDetails = originalGetViewModelDetails(itemInstance, ...);
+            if (type(viewModelDetails) ~= "table") then
+              return viewModelDetails;
             end
-            v810 = 1 + 0;
+            viewModelDetailsLoopState = 1 + 0;
           end
         end
       end
-      if ((6 - 3) == v560) then
-        return v561;
+      if ((6 - 3) == viewModelLoopState) then
+        return viewModelDetails;
       end
-      if (v560 == (1 - 0)) then
-        v562 = v559.ClientFighter and v559.ClientFighter.Player;
-        if (v562 ~= v12) then
-          return v561;
+      if (viewModelLoopState == (1 - 0)) then
+        viewModelOwner = itemInstance.ClientFighter and itemInstance.ClientFighter.Player;
+        if (viewModelOwner ~= localPlayer) then
+          return viewModelDetails;
         end
-        v560 = 178 - (50 + 126);
+        viewModelLoopState = 178 - (50 + 126);
       end
     end
   end;
-  v24(function()
-    v39.GetViewModelDetails = v40;
+  registerCleanup(function()
+    clientItem.GetViewModelDetails = originalGetViewModelDetails;
   end);
 end
-local v41 = v39._CreateViewModel;
-v39._CreateViewModel = function(v181, v182)
-  local v183 = v181.ClientFighter and v181.ClientFighter.Player;
-  local v184 = v181.Name;
-  local v185 = nil;
-  if ((v183 == v12) and v20[v184]) then
-    v185 = v20[v184];
+local originalCreateViewModel = clientItem._CreateViewModel;
+clientItem._CreateViewModel = function(fighter, viewModelOverrides)
+  local fighterOwner = fighter.ClientFighter and fighter.ClientFighter.Player;
+  local fighterName = fighter.Name;
+  local equippedFighterCosmetics = nil;
+  if ((fighterOwner == localPlayer) and equippedCosmetics[fighterName]) then
+    equippedFighterCosmetics = equippedCosmetics[fighterName];
   end
-  if (v185 and (type(v182) == "table")) then
+  if (equippedFighterCosmetics and (type(viewModelOverrides) == "table")) then
     pcall(function()
-      local v621 = 0 - 0;
-      local v622;
+      local viewModelEnumLoopState = 0 - 0;
+      local fighterDataEnum;
       while true do
-        if (v621 == (0 + 0)) then
-          v622 = v181:ToEnum("Data");
-          if (v622 and v182[v622]) then
-            local v1001 = 1413 - (1233 + 180);
-            local v1002;
+        if (viewModelEnumLoopState == (0 + 0)) then
+          fighterDataEnum = fighter:ToEnum("Data");
+          if (fighterDataEnum and viewModelOverrides[fighterDataEnum]) then
+            local viewModelDataLoopState = 1413 - (1233 + 180);
+            local fighterDataTable;
             while true do
-              if (v1001 == (1550 - (647 + 902))) then
-                if v185.Skin then
-                  local v1086 = v181:ToEnum("Name");
-                  if v1086 then
-                    v1002[v1086] = v185.Skin.Name;
+              if (viewModelDataLoopState == (1550 - (647 + 902))) then
+                if equippedFighterCosmetics.Skin then
+                  local fighterNameEnum = fighter:ToEnum("Name");
+                  if fighterNameEnum then
+                    fighterDataTable[fighterNameEnum] = equippedFighterCosmetics.Skin.Name;
                   end
                 end
                 break;
               end
-              if (v1001 == 0) then
-                v1002 = v182[v622];
-                for v1070, v1071 in pairs(v185) do
-                  local v1072 = v181:ToEnum(v1070);
-                  if v1072 then
-                    v1002[v1072] = v1071;
+              if (viewModelDataLoopState == 0) then
+                fighterDataTable = viewModelOverrides[fighterDataEnum];
+                for cosmeticCategory, cosmeticData in pairs(equippedFighterCosmetics) do
+                  local cosmeticCategoryEnum = fighter:ToEnum(cosmeticCategory);
+                  if cosmeticCategoryEnum then
+                    fighterDataTable[cosmeticCategoryEnum] = cosmeticData;
                   end
                 end
-                v1001 = 970 - (522 + 447);
+                viewModelDataLoopState = 970 - (522 + 447);
               end
             end
           end
@@ -655,58 +657,58 @@ v39._CreateViewModel = function(v181, v182)
       end
     end);
   end
-  local v186, v187, v188, v189;
-  if (v185 and (type(v181.Data) == "table")) then
+  local originalFighterName, originalFighterSkin, originalFighterWrap, originalFighterCharm;
+  if (equippedFighterCosmetics and (type(fighter.Data) == "table")) then
     pcall(function()
-      local v623 = 1421 - (107 + 1314);
+      local fighterRestoreLoopState = 1421 - (107 + 1314);
       while true do
-        if (v623 == (1 + 1)) then
-          if v185.Skin then
-            v181.Data.Name = v185.Skin.Name;
-            v181.Data.Skin = v185.Skin;
+        if (fighterRestoreLoopState == (1 + 1)) then
+          if equippedFighterCosmetics.Skin then
+            fighter.Data.Name = equippedFighterCosmetics.Skin.Name;
+            fighter.Data.Skin = equippedFighterCosmetics.Skin;
           end
-          if v185.Wrap then
-            v181.Data.Wrap = v185.Wrap;
+          if equippedFighterCosmetics.Wrap then
+            fighter.Data.Wrap = equippedFighterCosmetics.Wrap;
           end
-          v623 = 3;
+          fighterRestoreLoopState = 3;
         end
-        if (v623 == (0 - 0)) then
-          v186 = v181.Data.Name;
-          v187 = v181.Data.Skin;
-          v623 = 1 + 0;
+        if (fighterRestoreLoopState == (0 - 0)) then
+          originalFighterName = fighter.Data.Name;
+          originalFighterSkin = fighter.Data.Skin;
+          fighterRestoreLoopState = 1 + 0;
         end
-        if (v623 == (5 - 2)) then
-          if v185.Charm then
-            v181.Data.Charm = v185.Charm;
+        if (fighterRestoreLoopState == (5 - 2)) then
+          if equippedFighterCosmetics.Charm then
+            fighter.Data.Charm = equippedFighterCosmetics.Charm;
           end
           break;
         end
-        if (v623 == (3 - 2)) then
-          v188 = v181.Data.Wrap;
-          v189 = v181.Data.Charm;
-          v623 = 1912 - (716 + 1194);
+        if (fighterRestoreLoopState == (3 - 2)) then
+          originalFighterWrap = fighter.Data.Wrap;
+          originalFighterCharm = fighter.Data.Charm;
+          fighterRestoreLoopState = 1912 - (716 + 1194);
         end
       end
     end);
   end
-  local v190 = v41(v181, v182);
-  if ((type(v181.Data) == "table") and (v186 ~= nil)) then
+  local createdViewModel = originalCreateViewModel(fighter, viewModelOverrides);
+  if ((type(fighter.Data) == "table") and (originalFighterName ~= nil)) then
     pcall(function()
-      local v624 = 0 + 0;
-      local v625;
+      local viewModelRestoreLoopState = 0 + 0;
+      local viewModelRestoreSubState;
       while true do
-        if (v624 == (0 + 0)) then
-          v625 = 503 - (74 + 429);
+        if (viewModelRestoreLoopState == (0 + 0)) then
+          viewModelRestoreSubState = 503 - (74 + 429);
           while true do
-            if (v625 == (1 - 0)) then
-              v181.Data.Wrap = v188;
-              v181.Data.Charm = v189;
+            if (viewModelRestoreSubState == (1 - 0)) then
+              fighter.Data.Wrap = originalFighterWrap;
+              fighter.Data.Charm = originalFighterCharm;
               break;
             end
-            if (v625 == (0 + 0)) then
-              v181.Data.Name = v186;
-              v181.Data.Skin = v187;
-              v625 = 1;
+            if (viewModelRestoreSubState == (0 + 0)) then
+              fighter.Data.Name = originalFighterName;
+              fighter.Data.Skin = originalFighterSkin;
+              viewModelRestoreSubState = 1;
             end
           end
           break;
@@ -714,246 +716,244 @@ v39._CreateViewModel = function(v181, v182)
       end
     end);
   end
-  return v190;
+  return createdViewModel;
 end;
-v24(function()
-  v39._CreateViewModel = v41;
+registerCleanup(function()
+  clientItem._CreateViewModel = originalCreateViewModel;
 end);
-local v43 = v16.GetViewModelImageFromWeaponData;
-if v43 then
-  v16.GetViewModelImageFromWeaponData = function(v566, v567, v568)
-    local v569 = 0 - 0;
-    local v570;
-    local v571;
+local originalGetViewModelImage = itemLibrary.GetViewModelImageFromWeaponData;
+if originalGetViewModelImage then
+  itemLibrary.GetViewModelImageFromWeaponData = function(imageSelf, weaponData, imageSizeOption)
+    local weaponImageLoopState = 0 - 0;
+    local weaponName;
+    local weaponSkin;
     while true do
-      if (v569 == (0 - 0)) then
-        if not v567 then
-          return v43(v566, v567, v568);
+      if (weaponImageLoopState == (0 - 0)) then
+        if not weaponData then
+          return originalGetViewModelImage(imageSelf, weaponData, imageSizeOption);
         end
-        v570 = v567.Name;
-        v569 = 1 + 0;
+        weaponName = weaponData.Name;
+        weaponImageLoopState = 1 + 0;
       end
-      if (v569 == (5 - 3)) then
-        if v571 then
-          local v967 = 0 - 0;
-          local v968;
+      if (weaponImageLoopState == (5 - 3)) then
+        if weaponSkin then
+          local weaponViewModelLoopState = 0 - 0;
+          local weaponViewModel;
           while true do
-            if ((0 - 0) == v967) then
-              v968 = v566.ViewModels and v566.ViewModels[v571.Name];
-              if v968 then
-                return v968[(v568 and "ImageHighResolution") or "Image"] or v968.Image;
+            if ((0 - 0) == weaponViewModelLoopState) then
+              weaponViewModel = imageSelf.ViewModels and imageSelf.ViewModels[weaponSkin.Name];
+              if weaponViewModel then
+                return weaponViewModel[(imageSizeOption and "ImageHighResolution") or "Image"] or weaponViewModel.Image;
               end
               break;
             end
           end
         end
-        return v43(v566, v567, v568);
+        return originalGetViewModelImage(imageSelf, weaponData, imageSizeOption);
       end
-      if (v569 == (434 - (279 + 154))) then
-        v571 = v567.Skin;
-        if (not v571 and v20[v570] and v20[v570].Skin) then
-          v571 = v20[v570].Skin;
+      if (weaponImageLoopState == (434 - (279 + 154))) then
+        weaponSkin = weaponData.Skin;
+        if (not weaponSkin and equippedCosmetics[weaponName] and equippedCosmetics[weaponName].Skin) then
+          weaponSkin = equippedCosmetics[weaponName].Skin;
         end
-        v569 = 780 - (454 + 324);
+        weaponImageLoopState = 780 - (454 + 324);
       end
     end
   end;
-  v24(function()
-    v16.GetViewModelImageFromWeaponData = v43;
+  registerCleanup(function()
+    itemLibrary.GetViewModelImageFromWeaponData = originalGetViewModelImage;
   end);
 end
-local v44 = game:GetService("UserInputService");
-local v45 = game:GetService("CoreGui");
-local v46 = Instance.new("ScreenGui");
-v46.Name = "AbyssApollo";
-v46.ResetOnSpawn = false;
-v46.IgnoreGuiInset = true;
-v46.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
+local guiService = game:GetService("UserInputService");
+local coreGui = game:GetService("CoreGui");
+local screenGui = Instance.new("ScreenGui");
+screenGui.Name = "ApolloFree";
+screenGui.ResetOnSpawn = false;
+screenGui.IgnoreGuiInset = true;
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
 if (syn and syn.protect_gui) then
-  local v520 = 0 + 0;
+  local guiProtectionLoopState = 0 + 0;
   while true do
-    if (v520 == 0) then
-      syn.protect_gui(v46);
-      v46.Parent = v45;
+    if (guiProtectionLoopState == 0) then
+      syn.protect_gui(screenGui);
+      screenGui.Parent = coreGui;
       break;
     end
   end
 elseif gethui then
-  v46.Parent = gethui();
+  screenGui.Parent = gethui();
 else
-  v46.Parent = v45;
+  screenGui.Parent = coreGui;
 end
-local v52 = Instance.new("Frame");
-v52.Size = UDim2.new(1 + 0, 555 - (443 + 112), 1480 - (888 + 591), 17 - (12 + 5));
-v52.BackgroundColor3 = Color3.fromRGB(0 + 0, 0 - 0, 0 + 0);
-v52.BackgroundTransparency = 1093.55 - (277 + 816);
-v52.BorderSizePixel = 0 - 0;
-v52.ZIndex = 1184 - (1058 + 125);
-v52.Parent = v46;
-local v59 = Instance.new("Frame");
-v59.Size = UDim2.new(0 - 0, 2398 - (136 + 1542), 0 + 0, 477 + 3);
-v59.Position = UDim2.new(975.5 - (815 + 160), -(261 + 99), 0.5 - 0, -(569 - 329));
-v59.BackgroundColor3 = Color3.fromRGB(4 + 10, 43 - 28, 32 - 14);
-v59.BorderSizePixel = 1898 - (41 + 1857);
-v59.Active = true;
-v59.Draggable = true;
-v59.ClipsDescendants = true;
-v59.ZIndex = 1102 - (770 + 322);
-v59.Parent = v46;
-v59.Visible = false;
-v52.Visible = false;
-Instance.new("UICorner", v59).CornerRadius = UDim.new(1893 - (1222 + 671), 25 - 15);
-local v70 = Instance.new("Frame");
-v70.Size = UDim2.new(1 - 0, 1182 - (229 + 953), 1774 - (1111 + 663), 1623 - (874 + 705));
-v70.BackgroundColor3 = Color3.fromRGB(14, 40 - 25, 3 + 15);
-v70.BorderSizePixel = 0 + 0;
-v70.ZIndex = 22 - 11;
-v70.Parent = v59;
-local v76 = Instance.new("Frame");
-v76.Size = UDim2.new(1 - 0, 0 + 0, 679 - (642 + 37), 1 + 0);
-v76.Position = UDim2.new(0 + 0, 0 - 0, 455 - (233 + 221), -1);
-v76.BackgroundColor3 = Color3.fromRGB(38 - 10, 11 + 19, 83 - 47);
-v76.BorderSizePixel = 0 + 0;
-v76.ZIndex = 1553 - (718 + 823);
-v76.Parent = v70;
-local v83 = Instance.new("TextLabel");
-v83.Size = UDim2.new(0 + 0, 1065 - (266 + 539), 2 - 1, 0);
-v83.Position = UDim2.new(0 + 0, 12 + 6, 0 - 0, 1225 - (636 + 589));
-v83.BackgroundTransparency = 2 - 1;
-v83.Text = "AbyssApollo  ·  v1.8.8";
-v83.TextColor3 = Color3.fromRGB(484 - 249, 915 - 680, 191 + 49);
-v83.TextSize = 6 + 9;
-v83.Font = Enum.Font.GothamBold;
-v83.TextXAlignment = Enum.TextXAlignment.Left;
-v83.ZIndex = 12;
-v83.Parent = v70;
-local v96 = Instance.new("Frame");
-v96.Size = UDim2.new(0, 1820 - (1199 + 121), 1016 - (657 + 358), 0);
-v96.Position = UDim2.new(0 - 0, 439 - 179, 0 - 0, 1187 - (1151 + 36));
-v96.BackgroundTransparency = 1;
-v96.ZIndex = 12 + 0;
-v96.Parent = v70;
-local v102 = Instance.new("UIListLayout");
-v102.FillDirection = Enum.FillDirection.Horizontal;
-v102.SortOrder = Enum.SortOrder.LayoutOrder;
-v102.Padding = UDim.new(0 + 0, 17 - 11);
-v102.VerticalAlignment = Enum.VerticalAlignment.Center;
-v102.Parent = v96;
-local v111 = Instance.new("TextButton");
-v111.Size = UDim2.new(1832 - (1552 + 280), 862 - (64 + 770), 0 + 0, 63 - 35);
-v111.Position = UDim2.new(1 + 0, -38, 0.5 + 0, -(20 - 6));
-v111.BackgroundColor3 = Color3.fromRGB(18 + 6, 1269 - (157 + 1086), 63 - 31);
-v111.Text = "×";
-v111.TextColor3 = Color3.fromRGB(875 - 675, 2169 - (1618 + 351), 322 - 112);
-v111.TextSize = 21 - 5;
-v111.Font = Enum.Font.GothamBold;
-v111.AutoButtonColor = false;
-v111.ZIndex = 831 - (599 + 220);
-v111.Parent = v70;
-Instance.new("UICorner", v111).CornerRadius = UDim.new(0 - 0, 1937 - (1813 + 118));
-v111.MouseButton1Click:Connect(function()
-  v59.Visible = false;
-  v52.Visible = false;
+local backgroundOverlay = Instance.new("Frame");
+backgroundOverlay.Size = UDim2.new(1 + 0, 555 - (443 + 112), 1480 - (888 + 591), 17 - (12 + 5));
+backgroundOverlay.BackgroundColor3 = Color3.fromRGB(0 + 0, 0 - 0, 0 + 0);
+backgroundOverlay.BackgroundTransparency = 1093.55 - (277 + 816);
+backgroundOverlay.BorderSizePixel = 0 - 0;
+backgroundOverlay.ZIndex = 1184 - (1058 + 125);
+backgroundOverlay.Parent = screenGui;
+local mainWindow = Instance.new("Frame");
+mainWindow.Size = UDim2.new(0 - 0, 2398 - (136 + 1542), 0 + 0, 477 + 3);
+mainWindow.Position = UDim2.new(975.5 - (815 + 160), -(261 + 99), 0.5 - 0, -(569 - 329));
+mainWindow.BackgroundColor3 = Color3.fromRGB(4 + 10, 43 - 28, 32 - 14);
+mainWindow.BorderSizePixel = 1898 - (41 + 1857);
+mainWindow.Active = true;
+mainWindow.Draggable = true;
+mainWindow.ClipsDescendants = true;
+mainWindow.ZIndex = 1102 - (770 + 322);
+mainWindow.Parent = screenGui;
+Instance.new("UICorner", mainWindow).CornerRadius = UDim.new(1893 - (1222 + 671), 25 - 15);
+local titleBar = Instance.new("Frame");
+titleBar.Size = UDim2.new(1 - 0, 1182 - (229 + 953), 1774 - (1111 + 663), 1623 - (874 + 705));
+titleBar.BackgroundColor3 = Color3.fromRGB(14, 40 - 25, 3 + 15);
+titleBar.BorderSizePixel = 0 + 0;
+titleBar.ZIndex = 22 - 11;
+titleBar.Parent = mainWindow;
+local titleAccentLine = Instance.new("Frame");
+titleAccentLine.Size = UDim2.new(1 - 0, 0 + 0, 679 - (642 + 37), 1 + 0);
+titleAccentLine.Position = UDim2.new(0 + 0, 0 - 0, 455 - (233 + 221), -1);
+titleAccentLine.BackgroundColor3 = Color3.fromRGB(38 - 10, 11 + 19, 83 - 47);
+titleAccentLine.BorderSizePixel = 0 + 0;
+titleAccentLine.ZIndex = 1553 - (718 + 823);
+titleAccentLine.Parent = titleBar;
+local titleLabel = Instance.new("TextLabel");
+titleLabel.Size = UDim2.new(0 + 0, 1065 - (266 + 539), 2 - 1, 0);
+titleLabel.Position = UDim2.new(0 + 0, 12 + 6, 0 - 0, 1225 - (636 + 589));
+titleLabel.BackgroundTransparency = 2 - 1;
+titleLabel.Text = "Apollo Free  ·  v1.8.8";
+titleLabel.TextColor3 = Color3.fromRGB(484 - 249, 915 - 680, 191 + 49);
+titleLabel.TextSize = 6 + 9;
+titleLabel.Font = Enum.Font.GothamBold;
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left;
+titleLabel.ZIndex = 12;
+titleLabel.Parent = titleBar;
+local tabBar = Instance.new("Frame");
+tabBar.Size = UDim2.new(0, 1820 - (1199 + 121), 1016 - (657 + 358), 0);
+tabBar.Position = UDim2.new(0 - 0, 439 - 179, 0 - 0, 1187 - (1151 + 36));
+tabBar.BackgroundTransparency = 1;
+tabBar.ZIndex = 12 + 0;
+tabBar.Parent = titleBar;
+local tabLayout = Instance.new("UIListLayout");
+tabLayout.FillDirection = Enum.FillDirection.Horizontal;
+tabLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+tabLayout.Padding = UDim.new(0 + 0, 17 - 11);
+tabLayout.VerticalAlignment = Enum.VerticalAlignment.Center;
+tabLayout.Parent = tabBar;
+local closeButton = Instance.new("TextButton");
+closeButton.Size = UDim2.new(1832 - (1552 + 280), 862 - (64 + 770), 0 + 0, 63 - 35);
+closeButton.Position = UDim2.new(1 + 0, -38, 0.5 + 0, -(20 - 6));
+closeButton.BackgroundColor3 = Color3.fromRGB(18 + 6, 1269 - (157 + 1086), 63 - 31);
+closeButton.Text = "×";
+closeButton.TextColor3 = Color3.fromRGB(875 - 675, 2169 - (1618 + 351), 322 - 112);
+closeButton.TextSize = 21 - 5;
+closeButton.Font = Enum.Font.GothamBold;
+closeButton.AutoButtonColor = false;
+closeButton.ZIndex = 831 - (599 + 220);
+closeButton.Parent = titleBar;
+Instance.new("UICorner", closeButton).CornerRadius = UDim.new(0 - 0, 1937 - (1813 + 118));
+closeButton.MouseButton1Click:Connect(function()
+  mainWindow.Visible = false;
+  backgroundOverlay.Visible = false;
 end);
-local v123 = Instance.new("ScrollingFrame");
-v123.Size = UDim2.new(1, -(116 - 80), 1034 - (912 + 121), -(56 + 20));
-v123.Position = UDim2.new(1217 - (841 + 376), 24 - 6, 0 + 0, 158 - 100);
-v123.BackgroundTransparency = 860 - (464 + 395);
-v123.BorderSizePixel = 0 + 0;
-v123.ScrollBarThickness = 10 - 6;
-v123.ScrollBarImageColor3 = Color3.fromRGB(25 + 25, 889 - (467 + 370), 123 - 63);
-v123.CanvasSize = UDim2.new(0 + 0, 0, 0 - 0, 0 + 0);
-v123.AutomaticCanvasSize = Enum.AutomaticSize.Y;
-v123.ZIndex = 25 - 14;
-v123.Parent = v59;
-local v135 = Instance.new("UIListLayout");
-v135.SortOrder = Enum.SortOrder.LayoutOrder;
-v135.Padding = UDim.new(520 - (150 + 370), 1292 - (74 + 1208));
-v135.Parent = v123;
-local v139, v140, v141 = {}, {}, nil;
-local function v142(v194, v195)
-  local v196 = 0 - 0;
-  local v197;
-  local v198;
-  local v199;
-  local v200;
+local contentScroll = Instance.new("ScrollingFrame");
+contentScroll.Size = UDim2.new(1, -(116 - 80), 1034 - (912 + 121), -(56 + 20));
+contentScroll.Position = UDim2.new(1217 - (841 + 376), 24 - 6, 0 + 0, 158 - 100);
+contentScroll.BackgroundTransparency = 860 - (464 + 395);
+contentScroll.BorderSizePixel = 0 + 0;
+contentScroll.ScrollBarThickness = 10 - 6;
+contentScroll.ScrollBarImageColor3 = Color3.fromRGB(25 + 25, 889 - (467 + 370), 123 - 63);
+contentScroll.CanvasSize = UDim2.new(0 + 0, 0, 0 - 0, 0 + 0);
+contentScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y;
+contentScroll.ZIndex = 25 - 14;
+contentScroll.Parent = mainWindow;
+local contentLayout = Instance.new("UIListLayout");
+contentLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+contentLayout.Padding = UDim.new(520 - (150 + 370), 1292 - (74 + 1208));
+contentLayout.Parent = contentScroll;
+local tabPages, tabButtons, activeTab = {}, {}, nil;
+local function createTabButton(tabName, tabLayoutOrder)
+  local tabCreationLoopState = 0 - 0;
+  local tabContainer;
+  local tabButton;
+  local tabIndicator;
+  local tabPage;
   while true do
-    if (v196 == (18 - 14)) then
-      v198.Font = Enum.Font.GothamMedium;
-      v198.AutoButtonColor = false;
-      v198.ZIndex = 10 + 3;
-      v196 = 395 - (14 + 376);
+    if (tabCreationLoopState == (18 - 14)) then
+      tabButton.Font = Enum.Font.GothamMedium;
+      tabButton.AutoButtonColor = false;
+      tabButton.ZIndex = 10 + 3;
+      tabCreationLoopState = 395 - (14 + 376);
     end
-    if (v196 == (10 - 4)) then
-      v199.Position = UDim2.new(0 + 0, 4, 1 + 0, -(2 + 0));
-      v199.BackgroundColor3 = v29;
-      v199.BorderSizePixel = 0 - 0;
-      v196 = 2 + 5;
+    if (tabCreationLoopState == (10 - 4)) then
+      tabIndicator.Position = UDim2.new(0 + 0, 4, 1 + 0, -(2 + 0));
+      tabIndicator.BackgroundColor3 = accentColor;
+      tabIndicator.BorderSizePixel = 0 - 0;
+      tabCreationLoopState = 2 + 5;
     end
-    if (v196 == (2 + 0)) then
-      v198 = Instance.new("TextButton");
-      v198.Size = UDim2.new(79 - (23 + 55), 1397 - (819 + 578), 2 - 1, -(3 + 0));
-      v198.BackgroundTransparency = 1 + 0;
-      v196 = 1940 - (1834 + 103);
+    if (tabCreationLoopState == (2 + 0)) then
+      tabButton = Instance.new("TextButton");
+      tabButton.Size = UDim2.new(79 - (23 + 55), 1397 - (819 + 578), 2 - 1, -(3 + 0));
+      tabButton.BackgroundTransparency = 1 + 0;
+      tabCreationLoopState = 1940 - (1834 + 103);
     end
-    if (v196 == (1 - 0)) then
-      v197.LayoutOrder = v195;
-      v197.ZIndex = 4 + 8;
-      v197.Parent = v96;
-      v196 = 5 - 3;
+    if (tabCreationLoopState == (1 - 0)) then
+      tabContainer.LayoutOrder = tabLayoutOrder;
+      tabContainer.ZIndex = 4 + 8;
+      tabContainer.Parent = tabBar;
+      tabCreationLoopState = 5 - 3;
     end
-    if (v196 == (908 - (652 + 249))) then
-      local v640 = 0;
+    if (tabCreationLoopState == (908 - (652 + 249))) then
+      local tabIndicatorLoopState = 0;
       while true do
-        if (v640 == (2 - 1)) then
-          v199.Parent = v197;
-          v196 = 1876 - (708 + 1160);
+        if (tabIndicatorLoopState == (2 - 1)) then
+          tabIndicator.Parent = tabContainer;
+          tabCreationLoopState = 1876 - (708 + 1160);
           break;
         end
-        if (v640 == (0 - 0)) then
-          v199.Visible = false;
-          v199.ZIndex = 25 - 11;
-          v640 = 28 - (10 + 17);
+        if (tabIndicatorLoopState == (0 - 0)) then
+          tabIndicator.Visible = false;
+          tabIndicator.ZIndex = 25 - 11;
+          tabIndicatorLoopState = 28 - (10 + 17);
         end
       end
     end
-    if (5 == v196) then
-      v198.Parent = v197;
-      v199 = Instance.new("Frame");
-      v199.Size = UDim2.new(1 + 0, -(1774 - (1536 + 230)), 1732 - (1400 + 332), 1 + 1);
-      v196 = 11 - 5;
+    if (5 == tabCreationLoopState) then
+      tabButton.Parent = tabContainer;
+      tabIndicator = Instance.new("Frame");
+      tabIndicator.Size = UDim2.new(1 + 0, -(1774 - (1536 + 230)), 1732 - (1400 + 332), 1 + 1);
+      tabCreationLoopState = 11 - 5;
     end
-    if (v196 == (1911 - (242 + 1666))) then
-      v198.Text = v194;
-      v198.TextColor3 = Color3.fromRGB(60 + 80, 52 + 88, 128 + 22);
-      v198.TextSize = 953 - (850 + 90);
-      v196 = 3 + 1;
+    if (tabCreationLoopState == (1911 - (242 + 1666))) then
+      tabButton.Text = tabName;
+      tabButton.TextColor3 = Color3.fromRGB(60 + 80, 52 + 88, 128 + 22);
+      tabButton.TextSize = 953 - (850 + 90);
+      tabCreationLoopState = 3 + 1;
     end
-    if (v196 == (0 - 0)) then
-      v197 = Instance.new("Frame");
-      v197.Size = UDim2.new(1009 - (615 + 394), 82 + 8, 0, 1422 - (360 + 1030));
-      v197.BackgroundTransparency = 1 + 0;
-      v196 = 4 - 3;
+    if (tabCreationLoopState == (0 - 0)) then
+      tabContainer = Instance.new("Frame");
+      tabContainer.Size = UDim2.new(1009 - (615 + 394), 82 + 8, 0, 1422 - (360 + 1030));
+      tabContainer.BackgroundTransparency = 1 + 0;
+      tabCreationLoopState = 4 - 3;
     end
-    if (v196 == (22 - 14)) then
-      v200 = { ["active"] = false };
-      v140[#v140 + 1] = { ["btn"] = v198, ["underline"] = v199, ["data"] = v200, ["name"] = v194 };
-      v198.MouseButton1Click:Connect(function()
-        local v776 = 651 - (59 + 592);
+    if (tabCreationLoopState == (22 - 14)) then
+      tabPage = { ["active"] = false };
+      tabButtons[#tabButtons + 1] = { ["btn"] = tabButton, ["underline"] = tabIndicator, ["data"] = tabPage, ["name"] = tabName };
+      tabButton.MouseButton1Click:Connect(function()
+        local tabSwitchLoopState = 651 - (59 + 592);
         while true do
-          if ((0 - 0) == v776) then
-            for v1011, v1012 in ipairs(v140) do
-              v1012.data.active = v1012.name == v194;
-              v1012.btn.TextColor3 = (v1012.data.active and v29) or Color3.fromRGB(192 - 52, 1801 - (909 + 752), 1373 - (109 + 1114));
-              v1012.underline.Visible = v1012.data.active;
+          if ((0 - 0) == tabSwitchLoopState) then
+            for tabButtonIndex, tabButtonEntry in ipairs(tabButtons) do
+              tabButtonEntry.data.active = tabButtonEntry.name == tabName;
+              tabButtonEntry.btn.TextColor3 = (tabButtonEntry.data.active and accentColor) or Color3.fromRGB(192 - 52, 1801 - (909 + 752), 1373 - (109 + 1114));
+              tabButtonEntry.underline.Visible = tabButtonEntry.data.active;
             end
-            for v1016, v1017 in pairs(v139) do
-              v1017.Visible = v1016 == v194;
+            for tabPageName, tabPageWidget in pairs(tabPages) do
+              tabPageWidget.Visible = tabPageName == tabName;
             end
-            v776 = 1 - 0;
+            tabSwitchLoopState = 1 - 0;
           end
-          if (v776 == (1 + 0)) then
-            v141 = v194;
+          if (tabSwitchLoopState == (1 + 0)) then
+            activeTab = tabName;
             break;
           end
         end
@@ -962,563 +962,563 @@ local function v142(v194, v195)
     end
   end
 end
-local function v143(v201)
-  local v202 = 242 - (6 + 236);
-  local v203;
-  local v204;
+local function createTabPage(tabName)
+  local tabPageLoopState = 242 - (6 + 236);
+  local tabPage;
+  local tabPageLayout;
   while true do
-    if (v202 == (2 + 1)) then
-      v204.Padding = UDim.new(0 + 0, 10);
-      v204.Parent = v203;
-      v139[v201] = v203;
-      v202 = 8 - 4;
+    if (tabPageLoopState == (2 + 1)) then
+      tabPageLayout.Padding = UDim.new(0 + 0, 10);
+      tabPageLayout.Parent = tabPage;
+      tabPages[tabName] = tabPage;
+      tabPageLoopState = 8 - 4;
     end
-    if (2 == v202) then
-      v203.Parent = v123;
-      v204 = Instance.new("UIListLayout");
-      v204.SortOrder = Enum.SortOrder.LayoutOrder;
-      v202 = 3;
+    if (2 == tabPageLoopState) then
+      tabPage.Parent = contentScroll;
+      tabPageLayout = Instance.new("UIListLayout");
+      tabPageLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+      tabPageLoopState = 3;
     end
-    if (v202 == (6 - 2)) then
-      return v203;
+    if (tabPageLoopState == (6 - 2)) then
+      return tabPage;
     end
-    if (v202 == 0) then
-      v203 = Instance.new("Frame");
-      v203.Size = UDim2.new(1 + 0, 1133 - (1076 + 57), 0 + 0, 689 - (579 + 110));
-      v203.AutomaticSize = Enum.AutomaticSize.Y;
-      v202 = 1 + 0;
+    if (tabPageLoopState == 0) then
+      tabPage = Instance.new("Frame");
+      tabPage.Size = UDim2.new(1 + 0, 1133 - (1076 + 57), 0 + 0, 689 - (579 + 110));
+      tabPage.AutomaticSize = Enum.AutomaticSize.Y;
+      tabPageLoopState = 1 + 0;
     end
-    if ((1 - 0) == v202) then
-      v203.BackgroundTransparency = 2 - 1;
-      v203.Visible = false;
-      v203.ZIndex = 5 + 6;
-      v202 = 2 + 0;
+    if ((1 - 0) == tabPageLoopState) then
+      tabPage.BackgroundTransparency = 2 - 1;
+      tabPage.Visible = false;
+      tabPage.ZIndex = 5 + 6;
+      tabPageLoopState = 2 + 0;
     end
   end
 end
-local function v144(v205, v206, v207)
-  local v208 = Instance.new("Frame");
-  v208.Size = UDim2.new(0.5 + 0, -(3 + 2), 407 - (174 + 233), 0 - 0);
-  v208.AutomaticSize = Enum.AutomaticSize.Y;
-  v208.BackgroundColor3 = Color3.fromRGB(35 - 15, 10 + 11, 1199 - (663 + 511));
-  v208.BorderSizePixel = 0 + 0;
-  v208.LayoutOrder = v207;
-  v208.ZIndex = 11 + 0;
-  v208.Parent = v205;
-  Instance.new("UICorner", v208).CornerRadius = UDim.new(0 + 0, 24 - 16);
-  local v218 = Instance.new("TextLabel");
-  v218.Size = UDim2.new(1 + 0, -20, 0, 65 - 37);
-  v218.Position = UDim2.new(0 - 0, 7 + 7, 0 - 0, 5 + 1);
-  v218.BackgroundTransparency = 1 + 0;
-  v218.Text = v206;
-  v218.TextColor3 = Color3.fromRGB(952 - (478 + 244), 747 - (440 + 77), 1041 - (768 + 33));
-  v218.TextSize = 6 + 7;
-  v218.Font = Enum.Font.GothamBold;
-  v218.TextXAlignment = Enum.TextXAlignment.Left;
-  v218.ZIndex = 43 - 31;
-  v218.Parent = v208;
-  local v231 = Instance.new("Frame");
-  v231.Size = UDim2.new(1557 - (655 + 901), -(6 + 22), 0 + 0, 0 + 0);
-  v231.Position = UDim2.new(0 - 0, 14, 1672 - (741 + 931), 38);
-  v231.AutomaticSize = Enum.AutomaticSize.Y;
-  v231.BackgroundTransparency = 1446 - (695 + 750);
-  v231.ZIndex = 40 - 28;
-  v231.Parent = v208;
-  local v238 = Instance.new("UIListLayout");
-  v238.SortOrder = Enum.SortOrder.LayoutOrder;
-  v238.Padding = UDim.new(0 - 0, 37 - 29);
-  v238.Parent = v231;
-  local v243 = Instance.new("UIPadding");
-  v243.PaddingBottom = UDim.new(0 + 0, 48 - 36);
-  v243.Parent = v208;
-  return v208, v231;
+local function createSection(sectionParent, sectionTitle, sectionLayoutOrder)
+  local sectionFrame = Instance.new("Frame");
+  sectionFrame.Size = UDim2.new(0.5 + 0, -(3 + 2), 407 - (174 + 233), 0 - 0);
+  sectionFrame.AutomaticSize = Enum.AutomaticSize.Y;
+  sectionFrame.BackgroundColor3 = Color3.fromRGB(35 - 15, 10 + 11, 1199 - (663 + 511));
+  sectionFrame.BorderSizePixel = 0 + 0;
+  sectionFrame.LayoutOrder = sectionLayoutOrder;
+  sectionFrame.ZIndex = 11 + 0;
+  sectionFrame.Parent = sectionParent;
+  Instance.new("UICorner", sectionFrame).CornerRadius = UDim.new(0 + 0, 24 - 16);
+  local sectionTitleLabel = Instance.new("TextLabel");
+  sectionTitleLabel.Size = UDim2.new(1 + 0, -20, 0, 65 - 37);
+  sectionTitleLabel.Position = UDim2.new(0 - 0, 7 + 7, 0 - 0, 5 + 1);
+  sectionTitleLabel.BackgroundTransparency = 1 + 0;
+  sectionTitleLabel.Text = sectionTitle;
+  sectionTitleLabel.TextColor3 = Color3.fromRGB(952 - (478 + 244), 747 - (440 + 77), 1041 - (768 + 33));
+  sectionTitleLabel.TextSize = 6 + 7;
+  sectionTitleLabel.Font = Enum.Font.GothamBold;
+  sectionTitleLabel.TextXAlignment = Enum.TextXAlignment.Left;
+  sectionTitleLabel.ZIndex = 43 - 31;
+  sectionTitleLabel.Parent = sectionFrame;
+  local sectionContent = Instance.new("Frame");
+  sectionContent.Size = UDim2.new(1557 - (655 + 901), -(6 + 22), 0 + 0, 0 + 0);
+  sectionContent.Position = UDim2.new(0 - 0, 14, 1672 - (741 + 931), 38);
+  sectionContent.AutomaticSize = Enum.AutomaticSize.Y;
+  sectionContent.BackgroundTransparency = 1446 - (695 + 750);
+  sectionContent.ZIndex = 40 - 28;
+  sectionContent.Parent = sectionFrame;
+  local sectionLayout = Instance.new("UIListLayout");
+  sectionLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+  sectionLayout.Padding = UDim.new(0 - 0, 37 - 29);
+  sectionLayout.Parent = sectionContent;
+  local sectionPadding = Instance.new("UIPadding");
+  sectionPadding.PaddingBottom = UDim.new(0 + 0, 48 - 36);
+  sectionPadding.Parent = sectionFrame;
+  return sectionFrame, sectionContent;
 end
-local function v145(v246, v247)
-  local v248 = 0 + 0;
-  local v249;
-  local v250;
+local function createRow(rowParent, rowLayoutOrder)
+  local rowLoopState = 0 + 0;
+  local rowFrame;
+  local rowLayout;
   while true do
-    if (v248 == (351 - (285 + 66))) then
-      local v661 = 0 - 0;
+    if (rowLoopState == (351 - (285 + 66))) then
+      local rowFrameLoopState = 0 - 0;
       while true do
-        if (v661 == (1310 - (682 + 628))) then
-          v249 = Instance.new("Frame");
-          v249.Size = UDim2.new(4 - 3, 0 + 0, 494 - (64 + 430), 0);
-          v661 = 1 + 0;
+        if (rowFrameLoopState == (1310 - (682 + 628))) then
+          rowFrame = Instance.new("Frame");
+          rowFrame.Size = UDim2.new(4 - 3, 0 + 0, 494 - (64 + 430), 0);
+          rowFrameLoopState = 1 + 0;
         end
-        if (v661 == (1 + 0)) then
-          v249.AutomaticSize = Enum.AutomaticSize.Y;
-          v248 = 300 - (176 + 123);
+        if (rowFrameLoopState == (1 + 0)) then
+          rowFrame.AutomaticSize = Enum.AutomaticSize.Y;
+          rowLoopState = 300 - (176 + 123);
           break;
         end
       end
     end
-    if (v248 == (1 + 0)) then
-      local v662 = 0 + 0;
+    if (rowLoopState == (1 + 0)) then
+      local rowLayoutLoopState = 0 + 0;
       while true do
-        if (v662 == (1 + 0)) then
-          v249.ZIndex = 22 - 11;
-          v248 = 271 - (239 + 30);
+        if (rowLayoutLoopState == (1 + 0)) then
+          rowFrame.ZIndex = 22 - 11;
+          rowLoopState = 271 - (239 + 30);
           break;
         end
-        if (v662 == (0 + 0)) then
-          v249.BackgroundTransparency = 1;
-          v249.LayoutOrder = v247;
-          v662 = 1 + 0;
+        if (rowLayoutLoopState == (0 + 0)) then
+          rowFrame.BackgroundTransparency = 1;
+          rowFrame.LayoutOrder = rowLayoutOrder;
+          rowLayoutLoopState = 1 + 0;
         end
       end
     end
-    if (v248 == 2) then
-      v249.Parent = v246;
-      v250 = Instance.new("UIListLayout");
-      v250.FillDirection = Enum.FillDirection.Horizontal;
-      v248 = 4 - 1;
+    if (rowLoopState == 2) then
+      rowFrame.Parent = rowParent;
+      rowLayout = Instance.new("UIListLayout");
+      rowLayout.FillDirection = Enum.FillDirection.Horizontal;
+      rowLoopState = 4 - 1;
     end
-    if (v248 == (12 - 8)) then
-      return v249;
+    if (rowLoopState == (12 - 8)) then
+      return rowFrame;
     end
-    if ((1 + 2) == v248) then
-      local v666 = 315 - (306 + 9);
+    if ((1 + 2) == rowLoopState) then
+      local rowLayoutSubState = 315 - (306 + 9);
       while true do
-        if (v666 == (3 - 2)) then
-          v250.Parent = v249;
-          v248 = 1 + 3;
+        if (rowLayoutSubState == (3 - 2)) then
+          rowLayout.Parent = rowFrame;
+          rowLoopState = 1 + 3;
           break;
         end
-        if (v666 == (0 + 0)) then
-          v250.SortOrder = Enum.SortOrder.LayoutOrder;
-          v250.Padding = UDim.new(0 + 0, 28 - 18);
-          v666 = 1978 - (1053 + 924);
+        if (rowLayoutSubState == (0 + 0)) then
+          rowLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+          rowLayout.Padding = UDim.new(0 + 0, 28 - 18);
+          rowLayoutSubState = 1978 - (1053 + 924);
         end
       end
     end
   end
 end
-local function v146(v251, v252, v253, v254)
-  local v255 = Instance.new("TextButton");
-  v255.Size = UDim2.new(1 + 0, 1375 - (1140 + 235), 0 + 0, 28 + 2);
-  v255.BackgroundColor3 = Color3.fromRGB(8 + 20, 81 - (33 + 19), 13 + 21);
-  v255.Text = v252;
-  v255.TextColor3 = Color3.fromRGB(674 - 449, 100 + 125, 510 - 275);
-  v255.TextSize = 5 + 7;
-  v255.Font = Enum.Font.GothamMedium;
-  v255.AutoButtonColor = false;
-  v255.LayoutOrder = v254;
-  v255.ZIndex = 24 - 11;
-  v255.Parent = v251;
-  Instance.new("UICorner", v255).CornerRadius = UDim.new(765 - (181 + 584), 5 + 0);
-  v255.MouseEnter:Connect(function()
-    v255.BackgroundColor3 = Color3.fromRGB(725 - (586 + 103), 77 - 39, 5 + 39);
+local function createActionButton(actionParent, actionText, actionCallback, actionLayoutOrder)
+  local actionButton = Instance.new("TextButton");
+  actionButton.Size = UDim2.new(1 + 0, 1375 - (1140 + 235), 0 + 0, 28 + 2);
+  actionButton.BackgroundColor3 = Color3.fromRGB(8 + 20, 81 - (33 + 19), 13 + 21);
+  actionButton.Text = actionText;
+  actionButton.TextColor3 = Color3.fromRGB(674 - 449, 100 + 125, 510 - 275);
+  actionButton.TextSize = 5 + 7;
+  actionButton.Font = Enum.Font.GothamMedium;
+  actionButton.AutoButtonColor = false;
+  actionButton.LayoutOrder = actionLayoutOrder;
+  actionButton.ZIndex = 24 - 11;
+  actionButton.Parent = actionParent;
+  Instance.new("UICorner", actionButton).CornerRadius = UDim.new(765 - (181 + 584), 5 + 0);
+  actionButton.MouseEnter:Connect(function()
+    actionButton.BackgroundColor3 = Color3.fromRGB(725 - (586 + 103), 77 - 39, 5 + 39);
   end);
-  v255.MouseLeave:Connect(function()
-    v255.BackgroundColor3 = Color3.fromRGB(28, 115 - 86, 104 - 70);
+  actionButton.MouseLeave:Connect(function()
+    actionButton.BackgroundColor3 = Color3.fromRGB(28, 115 - 86, 104 - 70);
   end);
-  v255.MouseButton1Click:Connect(v253);
-  return v255;
+  actionButton.MouseButton1Click:Connect(actionCallback);
+  return actionButton;
 end
-local function v147(v268, v269, v270, v271)
-  local v272 = 1488 - (1309 + 179);
-  local v273;
+local function createPrimaryButton(buttonParent, buttonText, buttonCallback, buttonLayoutOrder)
+  local primaryButtonLoopState = 1488 - (1309 + 179);
+  local primaryButton;
   while true do
-    local v523 = 0 - 0;
+    local primaryButtonSubState = 0 - 0;
     while true do
-      if (v523 == (1 + 1)) then
-        if (v272 == (0 - 0)) then
-          v273 = Instance.new("TextButton");
-          v273.Size = UDim2.new(1, 0 + 0, 0 - 0, 63 - 31);
-          v273.BackgroundColor3 = v29;
-          v272 = 610 - (295 + 314);
+      if (primaryButtonSubState == (1 + 1)) then
+        if (primaryButtonLoopState == (0 - 0)) then
+          primaryButton = Instance.new("TextButton");
+          primaryButton.Size = UDim2.new(1, 0 + 0, 0 - 0, 63 - 31);
+          primaryButton.BackgroundColor3 = accentColor;
+          primaryButtonLoopState = 610 - (295 + 314);
         end
         break;
       end
-      if (v523 == (777 - (55 + 722))) then
-        if (v272 == (9 - 5)) then
-          v273.MouseButton1Click:Connect(v270);
-          return v273;
+      if (primaryButtonSubState == (777 - (55 + 722))) then
+        if (primaryButtonLoopState == (9 - 5)) then
+          primaryButton.MouseButton1Click:Connect(buttonCallback);
+          return primaryButton;
         end
-        if (v272 == (1964 - (1300 + 662))) then
-          v273.Font = Enum.Font.GothamBold;
-          v273.AutoButtonColor = false;
-          v273.LayoutOrder = v271;
-          v272 = 3;
+        if (primaryButtonLoopState == (1964 - (1300 + 662))) then
+          primaryButton.Font = Enum.Font.GothamBold;
+          primaryButton.AutoButtonColor = false;
+          primaryButton.LayoutOrder = buttonLayoutOrder;
+          primaryButtonLoopState = 3;
         end
-        v523 = 1 + 0;
+        primaryButtonSubState = 1 + 0;
       end
-      if (v523 == (3 - 2)) then
-        if (v272 == (1756 - (1178 + 577))) then
-          v273.Text = v269;
-          v273.TextColor3 = Color3.fromRGB(133 + 122, 753 - 498, 1660 - (851 + 554));
-          v273.TextSize = 11 + 1;
-          v272 = 5 - 3;
+      if (primaryButtonSubState == (3 - 2)) then
+        if (primaryButtonLoopState == (1756 - (1178 + 577))) then
+          primaryButton.Text = buttonText;
+          primaryButton.TextColor3 = Color3.fromRGB(133 + 122, 753 - 498, 1660 - (851 + 554));
+          primaryButton.TextSize = 11 + 1;
+          primaryButtonLoopState = 5 - 3;
         end
-        if ((6 - 3) == v272) then
-          v273.ZIndex = 315 - (115 + 187);
-          v273.Parent = v268;
-          Instance.new("UICorner", v273).CornerRadius = UDim.new(0 + 0, 5 + 0);
-          v272 = 15 - 11;
+        if ((6 - 3) == primaryButtonLoopState) then
+          primaryButton.ZIndex = 315 - (115 + 187);
+          primaryButton.Parent = buttonParent;
+          Instance.new("UICorner", primaryButton).CornerRadius = UDim.new(0 + 0, 5 + 0);
+          primaryButtonLoopState = 15 - 11;
         end
-        v523 = 1163 - (160 + 1001);
+        primaryButtonSubState = 1163 - (160 + 1001);
       end
     end
   end
 end
-local function v148(v274, v275, v276, v277, v278)
-  local v279 = 0 - 0;
-  local v280;
-  local v281;
-  local v282;
-  local v283;
-  local v284;
+local function createToggle(toggleParent, toggleLabel, toggleInitialValue, toggleCallback, toggleLayoutOrder)
+  local toggleLoopState = 0 - 0;
+  local toggleContainer;
+  local toggleLabelWidget;
+  local toggleTrack;
+  local toggleKnob;
+  local toggleEnabled;
   while true do
-    if (v279 == (0 + 0)) then
-      v280 = Instance.new("Frame");
-      v280.Size = UDim2.new(1 + 0, 0 - 0, 0, 390 - (237 + 121));
-      v280.BackgroundTransparency = 2 - 1;
-      v280.LayoutOrder = v278;
-      v280.ZIndex = 7 + 6;
-      v280.Parent = v274;
-      v279 = 898 - (525 + 372);
+    if (toggleLoopState == (0 + 0)) then
+      toggleContainer = Instance.new("Frame");
+      toggleContainer.Size = UDim2.new(1 + 0, 0 - 0, 0, 390 - (237 + 121));
+      toggleContainer.BackgroundTransparency = 2 - 1;
+      toggleContainer.LayoutOrder = toggleLayoutOrder;
+      toggleContainer.ZIndex = 7 + 6;
+      toggleContainer.Parent = toggleParent;
+      toggleLoopState = 898 - (525 + 372);
     end
-    if (v279 == (3 - 1)) then
-      v281.Font = Enum.Font.GothamMedium;
-      v281.TextXAlignment = Enum.TextXAlignment.Left;
-      v281.ZIndex = 6 + 8;
-      v281.Parent = v280;
-      v282 = Instance.new("TextButton");
-      v282.Size = UDim2.new(0 - 0, 186 - (96 + 46), 0 + 0, 40 - 18);
-      v279 = 510 - (353 + 154);
+    if (toggleLoopState == (3 - 1)) then
+      toggleLabelWidget.Font = Enum.Font.GothamMedium;
+      toggleLabelWidget.TextXAlignment = Enum.TextXAlignment.Left;
+      toggleLabelWidget.ZIndex = 6 + 8;
+      toggleLabelWidget.Parent = toggleContainer;
+      toggleTrack = Instance.new("TextButton");
+      toggleTrack.Size = UDim2.new(0 - 0, 186 - (96 + 46), 0 + 0, 40 - 18);
+      toggleLoopState = 510 - (353 + 154);
     end
-    if (v279 == 1) then
-      v281 = Instance.new("TextLabel");
-      v281.Size = UDim2.new(778 - (643 + 134), -(22 + 38), 1 + 0, 0 - 0);
-      v281.BackgroundTransparency = 3 - 2;
-      v281.Text = v275;
-      v281.TextColor3 = Color3.fromRGB(216 + 9, 324 - 99, 461 - 226);
-      v281.TextSize = 26 - 13;
-      v279 = 88 - (7 + 79);
+    if (toggleLoopState == 1) then
+      toggleLabelWidget = Instance.new("TextLabel");
+      toggleLabelWidget.Size = UDim2.new(778 - (643 + 134), -(22 + 38), 1 + 0, 0 - 0);
+      toggleLabelWidget.BackgroundTransparency = 3 - 2;
+      toggleLabelWidget.Text = toggleLabel;
+      toggleLabelWidget.TextColor3 = Color3.fromRGB(216 + 9, 324 - 99, 461 - 226);
+      toggleLabelWidget.TextSize = 26 - 13;
+      toggleLoopState = 88 - (7 + 79);
     end
-    if (v279 == (722 - (316 + 403))) then
-      v282.Position = UDim2.new(1 + 0, -44, 0.5 - 0, -(23 - 12));
-      v282.BackgroundColor3 = (v276 and v29) or Color3.fromRGB(15 + 25, 105 - 63, 35 + 13);
-      v282.Text = "";
-      v282.AutoButtonColor = false;
-      v282.ZIndex = 1097 - (1038 + 45);
-      v282.Parent = v280;
-      v279 = 2 + 2;
+    if (toggleLoopState == (722 - (316 + 403))) then
+      toggleTrack.Position = UDim2.new(1 + 0, -44, 0.5 - 0, -(23 - 12));
+      toggleTrack.BackgroundColor3 = (toggleInitialValue and accentColor) or Color3.fromRGB(15 + 25, 105 - 63, 35 + 13);
+      toggleTrack.Text = "";
+      toggleTrack.AutoButtonColor = false;
+      toggleTrack.ZIndex = 1097 - (1038 + 45);
+      toggleTrack.Parent = toggleContainer;
+      toggleLoopState = 2 + 2;
     end
-    if (v279 == 5) then
-      v283.ZIndex = 32 - 17;
-      v283.Parent = v282;
-      Instance.new("UICorner", v283).CornerRadius = UDim.new(3 - 2, 0 - 0);
-      v284 = v276;
-      v282.MouseButton1Click:Connect(function()
-        local v777 = 113 - (88 + 25);
+    if (toggleLoopState == 5) then
+      toggleKnob.ZIndex = 32 - 17;
+      toggleKnob.Parent = toggleTrack;
+      Instance.new("UICorner", toggleKnob).CornerRadius = UDim.new(3 - 2, 0 - 0);
+      toggleEnabled = toggleInitialValue;
+      toggleTrack.MouseButton1Click:Connect(function()
+        local toggleUpdateLoopState = 113 - (88 + 25);
         while true do
-          if (v777 == (0 - 0)) then
-            v284 = not v284;
-            v282.BackgroundColor3 = (v284 and v29) or Color3.fromRGB(83 - 43, 21 + 21, 3 + 45);
-            v777 = 1;
+          if (toggleUpdateLoopState == (0 - 0)) then
+            toggleEnabled = not toggleEnabled;
+            toggleTrack.BackgroundColor3 = (toggleEnabled and accentColor) or Color3.fromRGB(83 - 43, 21 + 21, 3 + 45);
+            toggleUpdateLoopState = 1;
           end
-          if (v777 == (1 - 0)) then
-            v283.Position = (v284 and UDim2.new(1 + 0, -(52 - 34), 17.5 - (12 + 5), -(30 - 22))) or UDim2.new(0 - 0, 3, 0.5 - 0, -(19 - 11));
-            v277(v284);
+          if (toggleUpdateLoopState == (1 - 0)) then
+            toggleKnob.Position = (toggleEnabled and UDim2.new(1 + 0, -(52 - 34), 17.5 - (12 + 5), -(30 - 22))) or UDim2.new(0 - 0, 3, 0.5 - 0, -(19 - 11));
+            toggleCallback(toggleEnabled);
             break;
           end
         end
       end);
       break;
     end
-    if (v279 == (1 + 3)) then
-      Instance.new("UICorner", v282).CornerRadius = UDim.new(4 - 3, 0 + 0);
-      v283 = Instance.new("Frame");
-      v283.Size = UDim2.new(1973 - (1656 + 317), 15 + 1, 0 + 0, 42 - 26);
-      v283.Position = (v276 and UDim2.new(4 - 3, -(372 - (5 + 349)), 0.5 - 0, -(4 + 4))) or UDim2.new(1271 - (266 + 1005), 2 + 1, 0.5 - 0, -(9 - 1));
-      v283.BackgroundColor3 = Color3.fromRGB(1951 - (561 + 1135), 331 - 76, 838 - 583);
-      v283.BorderSizePixel = 1066 - (507 + 559);
-      v279 = 12 - 7;
+    if (toggleLoopState == (1 + 3)) then
+      Instance.new("UICorner", toggleTrack).CornerRadius = UDim.new(4 - 3, 0 + 0);
+      toggleKnob = Instance.new("Frame");
+      toggleKnob.Size = UDim2.new(1973 - (1656 + 317), 15 + 1, 0 + 0, 42 - 26);
+      toggleKnob.Position = (toggleInitialValue and UDim2.new(4 - 3, -(372 - (5 + 349)), 0.5 - 0, -(4 + 4))) or UDim2.new(1271 - (266 + 1005), 2 + 1, 0.5 - 0, -(9 - 1));
+      toggleKnob.BackgroundColor3 = Color3.fromRGB(1951 - (561 + 1135), 331 - 76, 838 - 583);
+      toggleKnob.BorderSizePixel = 1066 - (507 + 559);
+      toggleLoopState = 12 - 7;
     end
   end
 end
-local v149 = { ["Common"] = Color3.fromRGB(345 - (4 + 161), 556 - 376, 578 - (212 + 176)), ["Rare"] = Color3.fromRGB(995 - (250 + 655), 463 - 293, 445 - 190), ["Legendary"] = Color3.fromRGB(752 - (322 + 175), 743 - (173 + 390), 60), ["Mythical"] = Color3.fromRGB(344 - 124, 2046 - (1869 + 87), 14 + 206), ["Unique"] = Color3.fromRGB(416 - 296, 240, 2061 - (484 + 1417)), ["Unobtainable"] = Color3.fromRGB(300 - 160, 846 - (57 + 649), 234 - 94) };
-v142("Home", 774 - (48 + 725));
-v142("Cosmetics", 514 - (433 + 79));
-v142("Settings", 4 - 1);
-v143("Home");
-v143("Cosmetics");
-v143("Settings");
+local categoryColors = { ["Common"] = Color3.fromRGB(345 - (4 + 161), 556 - 376, 578 - (212 + 176)), ["Rare"] = Color3.fromRGB(995 - (250 + 655), 463 - 293, 445 - 190), ["Legendary"] = Color3.fromRGB(752 - (322 + 175), 743 - (173 + 390), 60), ["Mythical"] = Color3.fromRGB(344 - 124, 2046 - (1869 + 87), 14 + 206), ["Unique"] = Color3.fromRGB(416 - 296, 240, 2061 - (484 + 1417)), ["Unobtainable"] = Color3.fromRGB(300 - 160, 846 - (57 + 649), 234 - 94) };
+createTabButton("Home", 774 - (48 + 725));
+createTabButton("Cosmetics", 514 - (433 + 79));
+createTabButton("Settings", 4 - 1);
+createTabPage("Home");
+createTabPage("Cosmetics");
+createTabPage("Settings");
 do
-  local v285 = 0 + 0;
-  local v286;
-  local v287;
-  local v288;
-  local v289;
-  local v290;
-  local v291;
-  local v292;
-  local v293;
-  local v294;
-  local v295;
+  local homePageLoopState = 0 + 0;
+  local homePage;
+  local homeHeader;
+  local homeTitle;
+  local homeDescription;
+  local homeRows;
+  local statusSection;
+  local statusContent;
+  local statusLabel;
+  local hotkeySection;
+  local hotkeyLabel;
   while true do
-    if (v285 == 3) then
-      local v698 = 0;
+    if (homePageLoopState == 3) then
+      local homeHeaderLoopState = 0;
       while true do
-        if (v698 == (0 - 0)) then
-          v288.TextSize = 13 + 9;
-          v288.Font = Enum.Font.GothamBold;
-          v698 = 4 - 3;
+        if (homeHeaderLoopState == (0 - 0)) then
+          homeTitle.TextSize = 13 + 9;
+          homeTitle.Font = Enum.Font.GothamBold;
+          homeHeaderLoopState = 4 - 3;
         end
-        if (v698 == (4 - 2)) then
-          v288.Parent = v287;
-          v285 = 3 + 1;
+        if (homeHeaderLoopState == (4 - 2)) then
+          homeTitle.Parent = homeHeader;
+          homePageLoopState = 3 + 1;
           break;
         end
-        if (v698 == 1) then
-          v288.TextXAlignment = Enum.TextXAlignment.Left;
-          v288.ZIndex = 4 + 8;
-          v698 = 1 + 1;
+        if (homeHeaderLoopState == 1) then
+          homeTitle.TextXAlignment = Enum.TextXAlignment.Left;
+          homeTitle.ZIndex = 4 + 8;
+          homeHeaderLoopState = 1 + 1;
         end
       end
     end
-    if (v285 == (858 - (152 + 701))) then
-      v289.TextColor3 = Color3.fromRGB(1461 - (430 + 881), 58 + 92, 1060 - (557 + 338));
-      v289.TextSize = 29 - 16;
-      v289.Font = Enum.Font.Gotham;
-      v289.TextXAlignment = Enum.TextXAlignment.Left;
-      v289.ZIndex = 4 + 8;
-      v285 = 6;
+    if (homePageLoopState == (858 - (152 + 701))) then
+      homeDescription.TextColor3 = Color3.fromRGB(1461 - (430 + 881), 58 + 92, 1060 - (557 + 338));
+      homeDescription.TextSize = 29 - 16;
+      homeDescription.Font = Enum.Font.Gotham;
+      homeDescription.TextXAlignment = Enum.TextXAlignment.Left;
+      homeDescription.ZIndex = 4 + 8;
+      homePageLoopState = 6;
     end
-    if (v285 == (19 - 12)) then
-      v293.BackgroundTransparency = 1;
-      v293.Text = "✓ Working";
-      v293.TextColor3 = Color3.fromRGB(1793 - (1506 + 167), 220, 490 - 350);
-      v293.TextSize = 34 - 21;
-      v293.Font = Enum.Font.GothamMedium;
-      v285 = 14 - 6;
+    if (homePageLoopState == (19 - 12)) then
+      statusLabel.BackgroundTransparency = 1;
+      statusLabel.Text = "✓ Working";
+      statusLabel.TextColor3 = Color3.fromRGB(1793 - (1506 + 167), 220, 490 - 350);
+      statusLabel.TextSize = 34 - 21;
+      statusLabel.Font = Enum.Font.GothamMedium;
+      homePageLoopState = 14 - 6;
     end
-    if (v285 == (17 - 9)) then
-      v293.TextXAlignment = Enum.TextXAlignment.Left;
-      v293.ZIndex = 814 - (499 + 302);
-      v293.Parent = v292;
-      v291, v294 = v144(v290, "Hotkey", 868 - (39 + 827));
-      v295 = Instance.new("TextLabel");
-      v285 = 7 + 2;
+    if (homePageLoopState == (17 - 9)) then
+      statusLabel.TextXAlignment = Enum.TextXAlignment.Left;
+      statusLabel.ZIndex = 814 - (499 + 302);
+      statusLabel.Parent = statusContent;
+      statusSection, hotkeySection = createSection(homeRows, "Hotkey", 868 - (39 + 827));
+      hotkeyLabel = Instance.new("TextLabel");
+      homePageLoopState = 7 + 2;
     end
-    if (v285 == (0 - 0)) then
-      v286 = v139["Home"];
-      v287 = Instance.new("Frame");
-      v287.Size = UDim2.new(1 + 0, 0 - 0, 0 - 0, 357 - 267);
-      v287.BackgroundColor3 = Color3.fromRGB(357 - (258 + 79), 3 + 18, 37 - 12);
-      v287.BorderSizePixel = 0 + 0;
-      v285 = 1672 - (1231 + 440);
+    if (homePageLoopState == (0 - 0)) then
+      homePage = tabPages["Home"];
+      homeHeader = Instance.new("Frame");
+      homeHeader.Size = UDim2.new(1 + 0, 0 - 0, 0 - 0, 357 - 267);
+      homeHeader.BackgroundColor3 = Color3.fromRGB(357 - (258 + 79), 3 + 18, 37 - 12);
+      homeHeader.BorderSizePixel = 0 + 0;
+      homePageLoopState = 1672 - (1231 + 440);
     end
-    if ((67 - (34 + 24)) == v285) then
-      v295.Size = UDim2.new(2 - 1, 0 + 0, 0 + 0, 37 - 13);
-      v295.BackgroundTransparency = 105 - (103 + 1);
-      v295.Text = v19.ToggleKey;
-      v295.TextColor3 = v29;
-      v295.TextSize = 570 - (475 + 79);
-      v285 = 21 - 11;
+    if ((67 - (34 + 24)) == homePageLoopState) then
+      hotkeyLabel.Size = UDim2.new(2 - 1, 0 + 0, 0 + 0, 37 - 13);
+      hotkeyLabel.BackgroundTransparency = 105 - (103 + 1);
+      hotkeyLabel.Text = config.ToggleKey;
+      hotkeyLabel.TextColor3 = accentColor;
+      hotkeyLabel.TextSize = 570 - (475 + 79);
+      homePageLoopState = 21 - 11;
     end
-    if (v285 == 4) then
-      v289 = Instance.new("TextLabel");
-      v289.Size = UDim2.new(2 - 1, -40, 0 - 0, 64 - 44);
-      v289.Position = UDim2.new(1589 - (877 + 712), 3 + 17, 0 + 0, 104 - 54);
-      v289.BackgroundTransparency = 1504 - (1395 + 108);
-      v289.Text = "AbyssApollo";
-      v285 = 14 - 9;
+    if (homePageLoopState == 4) then
+      homeDescription = Instance.new("TextLabel");
+      homeDescription.Size = UDim2.new(2 - 1, -40, 0 - 0, 64 - 44);
+      homeDescription.Position = UDim2.new(1589 - (877 + 712), 3 + 17, 0 + 0, 104 - 54);
+      homeDescription.BackgroundTransparency = 1504 - (1395 + 108);
+      homeDescription.Text = "thanks for using apollo free!";
+      homePageLoopState = 14 - 9;
     end
-    if (v285 == (1210 - (7 + 1197))) then
-      v289.Parent = v287;
-      v290 = v145(v286, 1 + 1);
-      v291, v292 = v144(v290, "Status", 1 + 0);
-      v293 = Instance.new("TextLabel");
-      v293.Size = UDim2.new(320 - (27 + 292), 0 + 0, 0 - 0, 58 - 38);
-      v285 = 8 - 1;
+    if (homePageLoopState == (1210 - (7 + 1197))) then
+      homeDescription.Parent = homeHeader;
+      homeRows = createRow(homePage, 1 + 1);
+      statusSection, statusContent = createSection(homeRows, "Status", 1 + 0);
+      statusLabel = Instance.new("TextLabel");
+      statusLabel.Size = UDim2.new(320 - (27 + 292), 0 + 0, 0 - 0, 58 - 38);
+      homePageLoopState = 8 - 1;
     end
-    if (10 == v285) then
-      v295.Font = Enum.Font.GothamBold;
-      v295.TextXAlignment = Enum.TextXAlignment.Left;
-      v295.ZIndex = 13 + 0;
-      v295.Parent = v294;
+    if (10 == homePageLoopState) then
+      hotkeyLabel.Font = Enum.Font.GothamBold;
+      hotkeyLabel.TextXAlignment = Enum.TextXAlignment.Left;
+      hotkeyLabel.ZIndex = 13 + 0;
+      hotkeyLabel.Parent = hotkeySection;
       break;
     end
-    if (v285 == (1 + 0)) then
-      v287.LayoutOrder = 1 + 0;
-      v287.ZIndex = 46 - 35;
-      v287.Parent = v286;
-      Instance.new("UICorner", v287).CornerRadius = UDim.new(0 - 0, 14 - 6);
-      v288 = Instance.new("TextLabel");
-      v285 = 141 - (43 + 96);
+    if (homePageLoopState == (1 + 0)) then
+      homeHeader.LayoutOrder = 1 + 0;
+      homeHeader.ZIndex = 46 - 35;
+      homeHeader.Parent = homePage;
+      Instance.new("UICorner", homeHeader).CornerRadius = UDim.new(0 - 0, 14 - 6);
+      homeTitle = Instance.new("TextLabel");
+      homePageLoopState = 141 - (43 + 96);
     end
-    if (v285 == (8 - 6)) then
-      local v742 = 1284 - (299 + 985);
+    if (homePageLoopState == (8 - 6)) then
+      local homeTitleLoopState = 1284 - (299 + 985);
       while true do
-        if (v742 == (0 - 0)) then
-          v288.Size = UDim2.new(1, -(34 + 6), 0 + 0, 59 - 29);
-          v288.Position = UDim2.new(0 + 0, 20, 880 - (672 + 208), 33 - 15);
-          v742 = 1 + 0;
+        if (homeTitleLoopState == (0 - 0)) then
+          homeTitle.Size = UDim2.new(1, -(34 + 6), 0 + 0, 59 - 29);
+          homeTitle.Position = UDim2.new(0 + 0, 20, 880 - (672 + 208), 33 - 15);
+          homeTitleLoopState = 1 + 0;
         end
-        if ((133 - (14 + 118)) == v742) then
-          v288.BackgroundTransparency = 1 + 0;
-          v288.Text = "AbyssApollo";
-          v742 = 1753 - (1414 + 337);
+        if ((133 - (14 + 118)) == homeTitleLoopState) then
+          homeTitle.BackgroundTransparency = 1 + 0;
+          homeTitle.Text = "apollo free";
+          homeTitleLoopState = 1753 - (1414 + 337);
         end
-        if (v742 == (1942 - (1642 + 298))) then
-          v288.TextColor3 = Color3.fromRGB(612 - 377, 675 - 440, 726 - 481);
-          v285 = 1 + 2;
+        if (homeTitleLoopState == (1942 - (1642 + 298))) then
+          homeTitle.TextColor3 = Color3.fromRGB(612 - 377, 675 - 440, 726 - 481);
+          homePageLoopState = 1 + 2;
           break;
         end
       end
     end
   end
 end
-local function v150(v296)
-  local v297 = 0 + 0;
-  local v298;
-  local v299;
+local function showNotification(notificationMessage)
+  local notificationLoopState = 0 + 0;
+  local existingToast;
+  local toastLabel;
   while true do
-    if (v297 == (976 - (357 + 615))) then
-      v299.Font = Enum.Font.GothamBold;
-      v299.ZIndex = 8868 + 132;
-      v299.Parent = v46;
-      v297 = 8 - 3;
+    if (notificationLoopState == (976 - (357 + 615))) then
+      toastLabel.Font = Enum.Font.GothamBold;
+      toastLabel.ZIndex = 8868 + 132;
+      toastLabel.Parent = screenGui;
+      notificationLoopState = 8 - 3;
     end
-    if ((3 + 0) == v297) then
-      v299.Text = "✓ " .. tostring(v296);
-      v299.TextColor3 = Color3.fromRGB(625 - 370, 175 + 80, 219 + 36);
-      v299.TextSize = 13;
-      v297 = 4;
+    if ((3 + 0) == notificationLoopState) then
+      toastLabel.Text = "✓ " .. tostring(notificationMessage);
+      toastLabel.TextColor3 = Color3.fromRGB(625 - 370, 175 + 80, 219 + 36);
+      toastLabel.TextSize = 13;
+      notificationLoopState = 4;
     end
-    if (v297 == (2 - 1)) then
-      local v750 = 0 + 0;
-      local v751;
+    if (notificationLoopState == (2 - 1)) then
+      local toastLabelLoopState = 0 + 0;
+      local toastLabelSubState;
       while true do
-        if (v750 == (0 + 0)) then
-          v751 = 0 + 0;
+        if (toastLabelLoopState == (0 + 0)) then
+          toastLabelSubState = 0 + 0;
           while true do
-            if (v751 == (1 - 0)) then
-              v299.Size = UDim2.new(1301 - (384 + 917), 897 - (128 + 569), 1543 - (1407 + 136), 341 - (105 + 202));
-              v297 = 2;
+            if (toastLabelSubState == (1 - 0)) then
+              toastLabel.Size = UDim2.new(1301 - (384 + 917), 897 - (128 + 569), 1543 - (1407 + 136), 341 - (105 + 202));
+              notificationLoopState = 2;
               break;
             end
-            if (v751 == 0) then
-              v299 = Instance.new("TextLabel");
-              v299.Name = "ApolloToast";
-              v751 = 1;
+            if (toastLabelSubState == 0) then
+              toastLabel = Instance.new("TextLabel");
+              toastLabel.Name = "ApolloToast";
+              toastLabelSubState = 1;
             end
           end
           break;
         end
       end
     end
-    if (v297 == (1892 - (687 + 1200))) then
-      Instance.new("UICorner", v299).CornerRadius = UDim.new(1710 - (556 + 1154), 28 - 20);
-      v9:Create(v299, TweenInfo.new(95.25 - (9 + 86)), { ["Position"] = UDim2.new(0.5, -(255 - 155), 0, 20 + 0) }):Play();
+    if (notificationLoopState == (1892 - (687 + 1200))) then
+      Instance.new("UICorner", toastLabel).CornerRadius = UDim.new(1710 - (556 + 1154), 28 - 20);
+      tweenService:Create(toastLabel, TweenInfo.new(95.25 - (9 + 86)), { ["Position"] = UDim2.new(0.5, -(255 - 155), 0, 20 + 0) }):Play();
       task.delay(2.5 - 1, function()
-        if (v299 and v299.Parent) then
-          local v935 = v9:Create(v299, TweenInfo.new(421.3 - (275 + 146)), { ["Position"] = UDim2.new(0.5 + 0, -(164 - (29 + 35)), 1068 - (728 + 340), -(1830 - (816 + 974))), ["BackgroundTransparency"] = 2 - 1, ["TextTransparency"] = 4 - 3 });
-          v935:Play();
-          v935.Completed:Connect(function()
-            if v299 then
-              v299:Destroy();
+        if (toastLabel and toastLabel.Parent) then
+          local toastTween = tweenService:Create(toastLabel, TweenInfo.new(421.3 - (275 + 146)), { ["Position"] = UDim2.new(0.5 + 0, -(164 - (29 + 35)), 1068 - (728 + 340), -(1830 - (816 + 974))), ["BackgroundTransparency"] = 2 - 1, ["TextTransparency"] = 4 - 3 });
+          toastTween:Play();
+          toastTween.Completed:Connect(function()
+            if toastLabel then
+              toastLabel:Destroy();
             end
           end);
         end
       end);
       break;
     end
-    if ((0 - 0) == v297) then
-      local v753 = 0 - 0;
+    if ((0 - 0) == notificationLoopState) then
+      local toastPreparationLoopState = 0 - 0;
       while true do
-        if (v753 == (1 + 0)) then
-          if v298 then
-            v298:Destroy();
+        if (toastPreparationLoopState == (1 + 0)) then
+          if existingToast then
+            existingToast:Destroy();
           end
-          v297 = 1013 - (53 + 959);
+          notificationLoopState = 1013 - (53 + 959);
           break;
         end
-        if (v753 == (0 - 0)) then
-          if (not v46 or v22) then
+        if (toastPreparationLoopState == (0 - 0)) then
+          if (not screenGui or isBusy) then
             return;
           end
-          v298 = v46:FindFirstChild("ApolloToast");
-          v753 = 409 - (312 + 96);
+          existingToast = screenGui:FindFirstChild("ApolloToast");
+          toastPreparationLoopState = 409 - (312 + 96);
         end
       end
     end
-    if (v297 == (3 - 1)) then
-      local v754 = 285 - (147 + 138);
+    if (notificationLoopState == (3 - 1)) then
+      local toastStyleLoopState = 285 - (147 + 138);
       while true do
-        if (v754 == (899 - (813 + 86))) then
-          v299.Position = UDim2.new(0.5 + 0, -100, 0 + 0, -(74 - 34));
-          v299.BackgroundColor3 = Color3.fromRGB(552 - (18 + 474), 190, 38 + 72);
-          v754 = 1;
+        if (toastStyleLoopState == (899 - (813 + 86))) then
+          toastLabel.Position = UDim2.new(0.5 + 0, -100, 0 + 0, -(74 - 34));
+          toastLabel.BackgroundColor3 = Color3.fromRGB(552 - (18 + 474), 190, 38 + 72);
+          toastStyleLoopState = 1;
         end
-        if (v754 == (3 - 2)) then
-          v299.BorderSizePixel = 0;
-          v297 = 3;
+        if (toastStyleLoopState == (3 - 2)) then
+          toastLabel.BorderSizePixel = 0;
+          notificationLoopState = 3;
           break;
         end
       end
     end
   end
 end
-local function v151(v300, v301, v302, v303)
-  local v304 = 46 - (45 + 1);
-  local v305;
+local function applyCosmetic(weaponName, cosmeticSlot, cosmeticName, isInverted)
+  local applyCosmeticLoopState = 46 - (45 + 1);
+  local cosmeticDefinition;
   while true do
-    if (v304 == 2) then
-      if ((v302 == "None") or (v302 == "")) then
-        v20[v300][v301] = nil;
-        if not next(v20[v300]) then
-          v20[v300] = nil;
+    if (applyCosmeticLoopState == 2) then
+      if ((cosmeticName == "None") or (cosmeticName == "")) then
+        equippedCosmetics[weaponName][cosmeticSlot] = nil;
+        if not next(equippedCosmetics[weaponName]) then
+          equippedCosmetics[weaponName] = nil;
         end
       else
-        local v814 = 1086 - (860 + 226);
-        local v815;
+        local equippedCosmeticLoopState = 1086 - (860 + 226);
+        local equippedCosmeticCopy;
         while true do
-          if (v814 == (1 + 0)) then
-            v815.Name = v302;
-            v815.Type = v305.Type or v301;
-            v814 = 2;
+          if (equippedCosmeticLoopState == (1 + 0)) then
+            equippedCosmeticCopy.Name = cosmeticName;
+            equippedCosmeticCopy.Type = cosmeticDefinition.Type or cosmeticSlot;
+            equippedCosmeticLoopState = 2;
           end
-          if ((305 - (121 + 182)) == v814) then
-            v815.Seed = v815.Seed or math.random(1 + 0, 1001212 - (583 + 629));
-            if (v303 ~= nil) then
-              v815.Inverted = v303;
+          if ((305 - (121 + 182)) == equippedCosmeticLoopState) then
+            equippedCosmeticCopy.Seed = equippedCosmeticCopy.Seed or math.random(1 + 0, 1001212 - (583 + 629));
+            if (isInverted ~= nil) then
+              equippedCosmeticCopy.Inverted = isInverted;
             end
-            v814 = 1243 - (988 + 252);
+            equippedCosmeticLoopState = 1243 - (988 + 252);
           end
-          if (v814 == (0 + 0)) then
-            local v1022 = 0 + 0;
+          if (equippedCosmeticLoopState == (0 + 0)) then
+            local cosmeticCopyLoopState = 0 + 0;
             while true do
-              if ((1970 - (49 + 1921)) == v1022) then
-                v815 = {};
-                for v1073, v1074 in pairs(v305) do
-                  v815[v1073] = v1074;
+              if ((1970 - (49 + 1921)) == cosmeticCopyLoopState) then
+                equippedCosmeticCopy = {};
+                for cosmeticProperty, cosmeticPropertyValue in pairs(cosmeticDefinition) do
+                  equippedCosmeticCopy[cosmeticProperty] = cosmeticPropertyValue;
                 end
-                v1022 = 891 - (223 + 667);
+                cosmeticCopyLoopState = 891 - (223 + 667);
               end
-              if (v1022 == (1 + 0)) then
-                v814 = 53 - (51 + 1);
+              if (cosmeticCopyLoopState == (1 + 0)) then
+                equippedCosmeticLoopState = 53 - (51 + 1);
                 break;
               end
             end
           end
-          if (v814 == (5 - 2)) then
-            if v17 then
+          if (equippedCosmeticLoopState == (5 - 2)) then
+            if enumLibrary then
               pcall(function()
-                local v1060 = 0 - 0;
-                local v1061;
+                local cosmeticEnumLoopState = 0 - 0;
+                local cosmeticEnum;
                 while true do
-                  if (v1060 == (1125 - (146 + 979))) then
-                    v1061 = v17:ToEnum(v302);
-                    if v1061 then
-                      local v1105 = 0 + 0;
+                  if (cosmeticEnumLoopState == (1125 - (146 + 979))) then
+                    cosmeticEnum = enumLibrary:ToEnum(cosmeticName);
+                    if cosmeticEnum then
+                      local cosmeticEnumAssignLoopState = 0 + 0;
                       while true do
-                        if (v1105 == (605 - (311 + 294))) then
-                          v815.Enum = v1061;
-                          v815.ObjectID = v1061;
+                        if (cosmeticEnumAssignLoopState == (605 - (311 + 294))) then
+                          equippedCosmeticCopy.Enum = cosmeticEnum;
+                          equippedCosmeticCopy.ObjectID = cosmeticEnum;
                           break;
                         end
                       end
@@ -1528,52 +1528,52 @@ local function v151(v300, v301, v302, v303)
                 end
               end);
             end
-            v20[v300][v301] = v815;
+            equippedCosmetics[weaponName][cosmeticSlot] = equippedCosmeticCopy;
             break;
           end
         end
       end
-      v27();
-      v304 = 8 - 5;
+      saveConfig();
+      applyCosmeticLoopState = 8 - 5;
     end
-    if (v304 == (0 + 0)) then
-      if ((type(v300) ~= "string") or (v300 == "")) then
+    if (applyCosmeticLoopState == (0 + 0)) then
+      if ((type(weaponName) ~= "string") or (weaponName == "")) then
         return;
       end
-      v305 = v13.Cosmetics[v302];
-      v304 = 1444 - (496 + 947);
+      cosmeticDefinition = cosmeticLibrary.Cosmetics[cosmeticName];
+      applyCosmeticLoopState = 1444 - (496 + 947);
     end
-    if (3 == v304) then
-      if (v301 == "Skin") then
+    if (3 == applyCosmeticLoopState) then
+      if (cosmeticSlot == "Skin") then
         task.spawn(function()
           pcall(function()
-            local v973 = 1358 - (1233 + 125);
-            local v974;
+            local fighterControllerLoopState = 1358 - (1233 + 125);
+            local fighterController;
             while true do
-              if (v973 == (0 + 0)) then
-                v974 = require(v12.PlayerScripts.Controllers.FighterController);
-                if (v974.LocalFighter and v974.LocalFighter.EquippedItem) then
-                  local v1076 = 0;
-                  local v1077;
+              if (fighterControllerLoopState == (0 + 0)) then
+                fighterController = require(localPlayer.PlayerScripts.Controllers.FighterController);
+                if (fighterController.LocalFighter and fighterController.LocalFighter.EquippedItem) then
+                  local equippedItemLoopState = 0;
+                  local equippedItem;
                   while true do
-                    if (v1076 == (0 + 0)) then
-                      v1077 = v974.LocalFighter.EquippedItem;
-                      if ((v1077.Name == v300) and v1077.Data) then
-                        local v1111 = 0 + 0;
-                        local v1112;
+                    if (equippedItemLoopState == (0 + 0)) then
+                      equippedItem = fighterController.LocalFighter.EquippedItem;
+                      if ((equippedItem.Name == weaponName) and equippedItem.Data) then
+                        local itemIndexLoopState = 0 + 0;
+                        local itemIndex;
                         while true do
-                          if (v1111 == (0 + 0)) then
-                            v1112 = v1077.Data.ItemIndex;
-                            if v1112 then
-                              local v1121 = 0 + 0;
+                          if (itemIndexLoopState == (0 + 0)) then
+                            itemIndex = equippedItem.Data.ItemIndex;
+                            if itemIndex then
+                              local itemEquipLoopState = 0 + 0;
                               while true do
-                                if (v1121 == (1645 - (963 + 682))) then
-                                  v974.LocalFighter:EquipItem((v1112 % (3 + 0)) + (1505 - (504 + 1000)));
+                                if (itemEquipLoopState == (1645 - (963 + 682))) then
+                                  fighterController.LocalFighter:EquipItem((itemIndex % (3 + 0)) + (1505 - (504 + 1000)));
                                   task.wait(0.1);
-                                  v1121 = 1;
+                                  itemEquipLoopState = 1;
                                 end
-                                if (v1121 == 1) then
-                                  v974.LocalFighter:EquipItem(v1112);
+                                if (itemEquipLoopState == 1) then
+                                  fighterController.LocalFighter:EquipItem(itemIndex);
                                   break;
                                 end
                               end
@@ -1594,305 +1594,305 @@ local function v151(v300, v301, v302, v303)
       end
       break;
     end
-    if (v304 == (1 + 0)) then
-      if not v305 then
+    if (applyCosmeticLoopState == (1 + 0)) then
+      if not cosmeticDefinition then
         return;
       end
-      v20[v300] = v20[v300] or {};
-      v304 = 2 + 0;
+      equippedCosmetics[weaponName] = equippedCosmetics[weaponName] or {};
+      applyCosmeticLoopState = 2 + 0;
     end
   end
 end
-getgenv().ApolloApplyCosmetic = v151;
-_G.ApolloApplyCosmetic = v151;
+getgenv().ApolloApplyCosmetic = applyCosmetic;
+_G.ApolloApplyCosmetic = applyCosmetic;
 do
-  local v306 = v139["Cosmetics"];
-  local v307 = nil;
-  local v308 = "Wrap";
-  local v309 = Instance.new("Frame");
-  v309.Size = UDim2.new(1 + 0, 0 - 0, 0 + 0, 420);
-  v309.BackgroundTransparency = 1 + 0;
-  v309.LayoutOrder = 183 - (156 + 26);
-  v309.ZIndex = 7 + 4;
-  v309.Parent = v306;
-  local v315 = Instance.new("Frame");
-  v315.Size = UDim2.new(1859.38 - (1541 + 318), -(7 - 2), 1, 0);
-  v315.BackgroundColor3 = Color3.fromRGB(184 - (149 + 15), 16 + 5, 985 - (890 + 70));
-  v315.BorderSizePixel = 0;
-  v315.ZIndex = 128 - (39 + 78);
-  v315.Parent = v309;
-  Instance.new("UICorner", v315).CornerRadius = UDim.new(482 - (14 + 468), 17 - 9);
-  local v322 = Instance.new("TextLabel");
-  v322.Size = UDim2.new(1, -(55 - 35), 0 + 0, 28);
-  v322.Position = UDim2.new(0 + 0, 14, 0 + 0, 3 + 3);
-  v322.BackgroundTransparency = 1 + 0;
-  v322.Text = "Weapons";
-  v322.TextColor3 = Color3.fromRGB(230, 440 - 210, 238 + 2);
-  v322.TextSize = 45 - 32;
-  v322.Font = Enum.Font.GothamBold;
-  v322.TextXAlignment = Enum.TextXAlignment.Left;
-  v322.ZIndex = 1 + 11;
-  v322.Parent = v315;
-  local v335 = Instance.new("TextBox");
-  v335.Size = UDim2.new(52 - (12 + 39), -(27 + 1), 0 - 0, 92 - 66);
-  v335.Position = UDim2.new(0 + 0, 8 + 6, 0 - 0, 36);
-  v335.BackgroundColor3 = Color3.fromRGB(70 - 42, 20 + 9, 514 - (91 + 389));
-  v335.BorderSizePixel = 0;
-  v335.PlaceholderText = "Search weapons...";
-  v335.PlaceholderColor3 = Color3.fromRGB(387 - (90 + 207), 90, 507 - 402);
-  v335.Text = "";
-  v335.TextColor3 = Color3.fromRGB(1940 - (1596 + 114), 600 - 370, 953 - (164 + 549));
-  v335.TextSize = 1450 - (1059 + 379);
-  v335.Font = Enum.Font.Gotham;
-  v335.ClearTextOnFocus = false;
-  v335.TextXAlignment = Enum.TextXAlignment.Left;
-  v335.ZIndex = 14 - 2;
-  v335.Parent = v315;
-  Instance.new("UICorner", v335).CornerRadius = UDim.new(0 + 0, 1 + 4);
-  local v352 = Instance.new("UIPadding", v335);
-  v352.PaddingLeft = UDim.new(392 - (145 + 247), 7 + 1);
-  local v354 = Instance.new("ScrollingFrame");
-  v354.Size = UDim2.new(844 - (268 + 575), -(1322 - (919 + 375)), 1 + 0, -(1051 - (180 + 791)));
-  v354.Position = UDim2.new(0 - 0, 3 + 11, 0, 59 + 9);
-  v354.BackgroundTransparency = 1919 - (1177 + 741);
-  v354.BorderSizePixel = 0;
-  v354.ScrollBarThickness = 1 + 3;
-  v354.ScrollBarImageColor3 = Color3.fromRGB(50, 83 - 31, 780 - (254 + 466));
-  v354.CanvasSize = UDim2.new(560 - (544 + 16), 0 - 0, 0, 0);
-  v354.AutomaticCanvasSize = Enum.AutomaticSize.Y;
-  v354.ZIndex = 640 - (294 + 334);
-  v354.Parent = v315;
-  local v366 = Instance.new("UIGridLayout");
-  v366.CellSize = UDim2.new(109 - (96 + 13), 2017 - (962 + 959), 0 - 0, 357 - (236 + 17));
-  v366.SortOrder = Enum.SortOrder.LayoutOrder;
-  v366.Parent = v354;
-  local v371 = Instance.new("Frame");
-  v371.Size = UDim2.new(0.62 + 0, -5, 1 + 0, 0 - 0);
-  v371.Position = UDim2.new(0.38 + 0, 5 + 0, 0, 198 - (37 + 161));
-  v371.BackgroundColor3 = Color3.fromRGB(20, 8 + 13, 93 - 68);
-  v371.BorderSizePixel = 0 - 0;
-  v371.ZIndex = 6 + 5;
-  v371.Parent = v309;
-  Instance.new("UICorner", v371).CornerRadius = UDim.new(0 + 0, 802 - (413 + 381));
-  local v379 = Instance.new("TextLabel");
-  v379.Size = UDim2.new(1 + 0, -(20 + 0), 0, 59 - 31);
-  v379.Position = UDim2.new(0 - 0, 1984 - (582 + 1388), 0 - 0, 5 + 1);
-  v379.BackgroundTransparency = 686 - (375 + 310);
-  v379.Text = "Select a weapon";
-  v379.TextColor3 = Color3.fromRGB(594 - (326 + 38), 680 - 450, 342 - 102);
-  v379.TextSize = 3 + 10;
-  v379.Font = Enum.Font.GothamBold;
-  v379.TextXAlignment = Enum.TextXAlignment.Left;
-  v379.ZIndex = 5 + 7;
-  v379.Parent = v371;
-  local v390 = Instance.new("Frame");
-  v390.Size = UDim2.new(621 - (47 + 573), -(10 + 18), 0 + 0, 110 - 84);
-  v390.Position = UDim2.new(0 - 0, 1678 - (1269 + 395), 492 - (76 + 416), 479 - (319 + 124));
-  v390.BackgroundTransparency = 2 - 1;
-  v390.ZIndex = 77 - (39 + 26);
-  v390.Parent = v371;
-  local v396 = Instance.new("UIListLayout");
-  v396.FillDirection = Enum.FillDirection.Horizontal;
-  v396.SortOrder = Enum.SortOrder.LayoutOrder;
-  v396.Padding = UDim.new(0, 4);
-  v396.Parent = v390;
-  local v402 = Instance.new("TextBox");
-  v402.Size = UDim2.new(1008 - (564 + 443), -(172 - (54 + 90)), 198 - (45 + 153), 26);
-  v402.Position = UDim2.new(0 - 0, 472 - (337 + 121), 0 + 0, 620 - (457 + 95));
-  v402.BackgroundColor3 = Color3.fromRGB(81 - 53, 29, 113 - 79);
-  v402.BorderSizePixel = 0;
-  v402.PlaceholderText = "Search cosmetics...";
-  v402.PlaceholderColor3 = Color3.fromRGB(2001 - (1261 + 650), 39 + 51, 166 - 61);
-  v402.Text = "";
-  v402.TextColor3 = Color3.fromRGB(2047 - (772 + 1045), 33 + 197, 240);
-  v402.TextSize = 156 - (102 + 42);
-  v402.Font = Enum.Font.Gotham;
-  v402.ClearTextOnFocus = false;
-  v402.TextXAlignment = Enum.TextXAlignment.Left;
-  v402.ZIndex = 1856 - (1524 + 320);
-  v402.Parent = v371;
-  Instance.new("UICorner", v402).CornerRadius = UDim.new(0 + 0, 5);
-  local v418 = Instance.new("UIPadding", v402);
-  v418.PaddingLeft = UDim.new(0, 1278 - (1049 + 221));
-  local v420 = Instance.new("ScrollingFrame");
-  v420.Size = UDim2.new(1, -(84 - 56), 157 - (18 + 138), -(274 - 162));
-  v420.Position = UDim2.new(1102 - (67 + 1035), 362 - (136 + 212), 0 - 0, 81 + 19);
-  v420.BackgroundTransparency = 1 + 0;
-  v420.BorderSizePixel = 0;
-  v420.ScrollBarThickness = 1608 - (240 + 1364);
-  v420.ScrollBarImageColor3 = Color3.fromRGB(8 + 42, 1134 - (1050 + 32), 214 - 154);
-  v420.CanvasSize = UDim2.new(0, 0 + 0, 1055 - (331 + 724), 1347 - (634 + 713));
-  v420.AutomaticCanvasSize = Enum.AutomaticSize.Y;
-  v420.ZIndex = 550 - (493 + 45);
-  v420.Parent = v371;
-  local v431 = Instance.new("UIGridLayout");
-  v431.CellSize = UDim2.new(0, 7 + 77, 0 + 0, 880 - (158 + 626));
-  v431.SortOrder = Enum.SortOrder.LayoutOrder;
-  v431.Parent = v420;
-  local v435 = {};
-  local function v436()
-    for v573, v574 in ipairs(v435) do
-      if (v574.name == v308) then
-        v574.btn.BackgroundColor3 = v29;
-        v574.btn.TextColor3 = Color3.fromRGB(899 - (269 + 375), 980 - (267 + 458), 80 + 175);
+  local cosmeticsPage = tabPages["Cosmetics"];
+  local selectedWeapon = nil;
+  local selectedCosmeticType = "Wrap";
+  local cosmeticsContent = Instance.new("Frame");
+  cosmeticsContent.Size = UDim2.new(1 + 0, 0 - 0, 0 + 0, 420);
+  cosmeticsContent.BackgroundTransparency = 1 + 0;
+  cosmeticsContent.LayoutOrder = 183 - (156 + 26);
+  cosmeticsContent.ZIndex = 7 + 4;
+  cosmeticsContent.Parent = cosmeticsPage;
+  local weaponPanel = Instance.new("Frame");
+  weaponPanel.Size = UDim2.new(1859.38 - (1541 + 318), -(7 - 2), 1, 0);
+  weaponPanel.BackgroundColor3 = Color3.fromRGB(184 - (149 + 15), 16 + 5, 985 - (890 + 70));
+  weaponPanel.BorderSizePixel = 0;
+  weaponPanel.ZIndex = 128 - (39 + 78);
+  weaponPanel.Parent = cosmeticsContent;
+  Instance.new("UICorner", weaponPanel).CornerRadius = UDim.new(482 - (14 + 468), 17 - 9);
+  local weaponPanelTitle = Instance.new("TextLabel");
+  weaponPanelTitle.Size = UDim2.new(1, -(55 - 35), 0 + 0, 28);
+  weaponPanelTitle.Position = UDim2.new(0 + 0, 14, 0 + 0, 3 + 3);
+  weaponPanelTitle.BackgroundTransparency = 1 + 0;
+  weaponPanelTitle.Text = "Weapons";
+  weaponPanelTitle.TextColor3 = Color3.fromRGB(230, 440 - 210, 238 + 2);
+  weaponPanelTitle.TextSize = 45 - 32;
+  weaponPanelTitle.Font = Enum.Font.GothamBold;
+  weaponPanelTitle.TextXAlignment = Enum.TextXAlignment.Left;
+  weaponPanelTitle.ZIndex = 1 + 11;
+  weaponPanelTitle.Parent = weaponPanel;
+  local weaponSearchBox = Instance.new("TextBox");
+  weaponSearchBox.Size = UDim2.new(52 - (12 + 39), -(27 + 1), 0 - 0, 92 - 66);
+  weaponSearchBox.Position = UDim2.new(0 + 0, 8 + 6, 0 - 0, 36);
+  weaponSearchBox.BackgroundColor3 = Color3.fromRGB(70 - 42, 20 + 9, 514 - (91 + 389));
+  weaponSearchBox.BorderSizePixel = 0;
+  weaponSearchBox.PlaceholderText = "Search weapons...";
+  weaponSearchBox.PlaceholderColor3 = Color3.fromRGB(387 - (90 + 207), 90, 507 - 402);
+  weaponSearchBox.Text = "";
+  weaponSearchBox.TextColor3 = Color3.fromRGB(1940 - (1596 + 114), 600 - 370, 953 - (164 + 549));
+  weaponSearchBox.TextSize = 1450 - (1059 + 379);
+  weaponSearchBox.Font = Enum.Font.Gotham;
+  weaponSearchBox.ClearTextOnFocus = false;
+  weaponSearchBox.TextXAlignment = Enum.TextXAlignment.Left;
+  weaponSearchBox.ZIndex = 14 - 2;
+  weaponSearchBox.Parent = weaponPanel;
+  Instance.new("UICorner", weaponSearchBox).CornerRadius = UDim.new(0 + 0, 1 + 4);
+  local weaponSearchPadding = Instance.new("UIPadding", weaponSearchBox);
+  weaponSearchPadding.PaddingLeft = UDim.new(392 - (145 + 247), 7 + 1);
+  local weaponScroll = Instance.new("ScrollingFrame");
+  weaponScroll.Size = UDim2.new(844 - (268 + 575), -(1322 - (919 + 375)), 1 + 0, -(1051 - (180 + 791)));
+  weaponScroll.Position = UDim2.new(0 - 0, 3 + 11, 0, 59 + 9);
+  weaponScroll.BackgroundTransparency = 1919 - (1177 + 741);
+  weaponScroll.BorderSizePixel = 0;
+  weaponScroll.ScrollBarThickness = 1 + 3;
+  weaponScroll.ScrollBarImageColor3 = Color3.fromRGB(50, 83 - 31, 780 - (254 + 466));
+  weaponScroll.CanvasSize = UDim2.new(560 - (544 + 16), 0 - 0, 0, 0);
+  weaponScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y;
+  weaponScroll.ZIndex = 640 - (294 + 334);
+  weaponScroll.Parent = weaponPanel;
+  local weaponGridLayout = Instance.new("UIGridLayout");
+  weaponGridLayout.CellSize = UDim2.new(109 - (96 + 13), 2017 - (962 + 959), 0 - 0, 357 - (236 + 17));
+  weaponGridLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+  weaponGridLayout.Parent = weaponScroll;
+  local cosmeticPanel = Instance.new("Frame");
+  cosmeticPanel.Size = UDim2.new(0.62 + 0, -5, 1 + 0, 0 - 0);
+  cosmeticPanel.Position = UDim2.new(0.38 + 0, 5 + 0, 0, 198 - (37 + 161));
+  cosmeticPanel.BackgroundColor3 = Color3.fromRGB(20, 8 + 13, 93 - 68);
+  cosmeticPanel.BorderSizePixel = 0 - 0;
+  cosmeticPanel.ZIndex = 6 + 5;
+  cosmeticPanel.Parent = cosmeticsContent;
+  Instance.new("UICorner", cosmeticPanel).CornerRadius = UDim.new(0 + 0, 802 - (413 + 381));
+  local selectedWeaponLabel = Instance.new("TextLabel");
+  selectedWeaponLabel.Size = UDim2.new(1 + 0, -(20 + 0), 0, 59 - 31);
+  selectedWeaponLabel.Position = UDim2.new(0 - 0, 1984 - (582 + 1388), 0 - 0, 5 + 1);
+  selectedWeaponLabel.BackgroundTransparency = 686 - (375 + 310);
+  selectedWeaponLabel.Text = "Select a weapon";
+  selectedWeaponLabel.TextColor3 = Color3.fromRGB(594 - (326 + 38), 680 - 450, 342 - 102);
+  selectedWeaponLabel.TextSize = 3 + 10;
+  selectedWeaponLabel.Font = Enum.Font.GothamBold;
+  selectedWeaponLabel.TextXAlignment = Enum.TextXAlignment.Left;
+  selectedWeaponLabel.ZIndex = 5 + 7;
+  selectedWeaponLabel.Parent = cosmeticPanel;
+  local cosmeticTypeButtons = Instance.new("Frame");
+  cosmeticTypeButtons.Size = UDim2.new(621 - (47 + 573), -(10 + 18), 0 + 0, 110 - 84);
+  cosmeticTypeButtons.Position = UDim2.new(0 - 0, 1678 - (1269 + 395), 492 - (76 + 416), 479 - (319 + 124));
+  cosmeticTypeButtons.BackgroundTransparency = 2 - 1;
+  cosmeticTypeButtons.ZIndex = 77 - (39 + 26);
+  cosmeticTypeButtons.Parent = cosmeticPanel;
+  local cosmeticTypeLayout = Instance.new("UIListLayout");
+  cosmeticTypeLayout.FillDirection = Enum.FillDirection.Horizontal;
+  cosmeticTypeLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+  cosmeticTypeLayout.Padding = UDim.new(0, 4);
+  cosmeticTypeLayout.Parent = cosmeticTypeButtons;
+  local cosmeticSearchBox = Instance.new("TextBox");
+  cosmeticSearchBox.Size = UDim2.new(1008 - (564 + 443), -(172 - (54 + 90)), 198 - (45 + 153), 26);
+  cosmeticSearchBox.Position = UDim2.new(0 - 0, 472 - (337 + 121), 0 + 0, 620 - (457 + 95));
+  cosmeticSearchBox.BackgroundColor3 = Color3.fromRGB(81 - 53, 29, 113 - 79);
+  cosmeticSearchBox.BorderSizePixel = 0;
+  cosmeticSearchBox.PlaceholderText = "Search cosmetics...";
+  cosmeticSearchBox.PlaceholderColor3 = Color3.fromRGB(2001 - (1261 + 650), 39 + 51, 166 - 61);
+  cosmeticSearchBox.Text = "";
+  cosmeticSearchBox.TextColor3 = Color3.fromRGB(2047 - (772 + 1045), 33 + 197, 240);
+  cosmeticSearchBox.TextSize = 156 - (102 + 42);
+  cosmeticSearchBox.Font = Enum.Font.Gotham;
+  cosmeticSearchBox.ClearTextOnFocus = false;
+  cosmeticSearchBox.TextXAlignment = Enum.TextXAlignment.Left;
+  cosmeticSearchBox.ZIndex = 1856 - (1524 + 320);
+  cosmeticSearchBox.Parent = cosmeticPanel;
+  Instance.new("UICorner", cosmeticSearchBox).CornerRadius = UDim.new(0 + 0, 5);
+  local cosmeticSearchPadding = Instance.new("UIPadding", cosmeticSearchBox);
+  cosmeticSearchPadding.PaddingLeft = UDim.new(0, 1278 - (1049 + 221));
+  local cosmeticScroll = Instance.new("ScrollingFrame");
+  cosmeticScroll.Size = UDim2.new(1, -(84 - 56), 157 - (18 + 138), -(274 - 162));
+  cosmeticScroll.Position = UDim2.new(1102 - (67 + 1035), 362 - (136 + 212), 0 - 0, 81 + 19);
+  cosmeticScroll.BackgroundTransparency = 1 + 0;
+  cosmeticScroll.BorderSizePixel = 0;
+  cosmeticScroll.ScrollBarThickness = 1608 - (240 + 1364);
+  cosmeticScroll.ScrollBarImageColor3 = Color3.fromRGB(8 + 42, 1134 - (1050 + 32), 214 - 154);
+  cosmeticScroll.CanvasSize = UDim2.new(0, 0 + 0, 1055 - (331 + 724), 1347 - (634 + 713));
+  cosmeticScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y;
+  cosmeticScroll.ZIndex = 550 - (493 + 45);
+  cosmeticScroll.Parent = cosmeticPanel;
+  local cosmeticGridLayout = Instance.new("UIGridLayout");
+  cosmeticGridLayout.CellSize = UDim2.new(0, 7 + 77, 0 + 0, 880 - (158 + 626));
+  cosmeticGridLayout.SortOrder = Enum.SortOrder.LayoutOrder;
+  cosmeticGridLayout.Parent = cosmeticScroll;
+  local cosmeticTypeButtonEntries = {};
+  local function updateCosmeticTypeButtons()
+    for cosmeticTypeIndex, cosmeticTypeEntry in ipairs(cosmeticTypeButtonEntries) do
+      if (cosmeticTypeEntry.name == selectedCosmeticType) then
+        cosmeticTypeEntry.btn.BackgroundColor3 = accentColor;
+        cosmeticTypeEntry.btn.TextColor3 = Color3.fromRGB(899 - (269 + 375), 980 - (267 + 458), 80 + 175);
       else
-        local v780 = 0;
+        local cosmeticButtonStateLoop = 0;
         while true do
-          if (v780 == (0 - 0)) then
-            v574.btn.BackgroundColor3 = Color3.fromRGB(846 - (667 + 151), 1526 - (1410 + 87), 2 + 32);
-            v574.btn.TextColor3 = Color3.fromRGB(1271 - (1035 + 56), 1139 - (114 + 845), 76 + 119);
+          if (cosmeticButtonStateLoop == (0 - 0)) then
+            cosmeticTypeEntry.btn.BackgroundColor3 = Color3.fromRGB(846 - (667 + 151), 1526 - (1410 + 87), 2 + 32);
+            cosmeticTypeEntry.btn.TextColor3 = Color3.fromRGB(1271 - (1035 + 56), 1139 - (114 + 845), 76 + 119);
             break;
           end
         end
       end
     end
   end
-  local function v437()
-    local v524 = 0;
-    local v525;
-    local v526;
+  local function getSelectedWeaponImage()
+    local weaponImageLoopState = 0;
+    local weaponImageLookupSucceeded;
+    local weaponImage;
     while true do
-      if (v524 == (1898 - (1504 + 393))) then
-        local v781 = 0 - 0;
+      if (weaponImageLoopState == (1898 - (1504 + 393))) then
+        local weaponImageSubState = 0 - 0;
         while true do
-          if (v781 == (0 - 0)) then
-            if (v525 and (type(v526) == "string")) then
-              return v526;
+          if (weaponImageSubState == (0 - 0)) then
+            if (weaponImageLookupSucceeded and (type(weaponImage) == "string")) then
+              return weaponImage;
             end
             return "";
           end
         end
       end
-      if (v524 == 0) then
-        if not v307 then
+      if (weaponImageLoopState == 0) then
+        if not selectedWeapon then
           return "";
         end
-        v525, v526 = pcall(function()
-          return v16.ViewModels and v16.ViewModels[v307] and v16.ViewModels[v307].Image;
+        weaponImageLookupSucceeded, weaponImage = pcall(function()
+          return itemLibrary.ViewModels and itemLibrary.ViewModels[selectedWeapon] and itemLibrary.ViewModels[selectedWeapon].Image;
         end);
-        v524 = 2 - 1;
+        weaponImageLoopState = 2 - 1;
       end
     end
   end
-  local function v438(v527, v528, v529)
-    local v530 = 0 - 0;
+  local function isCosmeticVisibleForWeapon(cosmeticDefinition, cosmeticName, weaponName)
+    local cosmeticFilterLoopState = 0 - 0;
     while true do
-      if (v530 == (796 - (461 + 335))) then
-        if (not v527 or (type(v527) ~= "table")) then
+      if (cosmeticFilterLoopState == (796 - (461 + 335))) then
+        if (not cosmeticDefinition or (type(cosmeticDefinition) ~= "table")) then
           return false;
         end
-        if (v527.Type ~= v308) then
+        if (cosmeticDefinition.Type ~= selectedCosmeticType) then
           return false;
         end
-        v530 = 1 + 0;
+        cosmeticFilterLoopState = 1 + 0;
       end
-      if (v530 == (1762 - (1730 + 31))) then
-        if not v529 then
+      if (cosmeticFilterLoopState == (1762 - (1730 + 31))) then
+        if not weaponName then
           return false;
         end
-        if (v308 == "Skin") then
-          return v527.ItemName == v529;
+        if (selectedCosmeticType == "Skin") then
+          return cosmeticDefinition.ItemName == weaponName;
         end
-        v530 = 1669 - (728 + 939);
+        cosmeticFilterLoopState = 1669 - (728 + 939);
       end
-      if (v530 == (6 - 4)) then
+      if (cosmeticFilterLoopState == (6 - 4)) then
         return true;
       end
     end
   end
-  local function v439()
-    for v575, v576 in ipairs(v420:GetChildren()) do
-      if (v576:IsA("TextButton") or v576:IsA("Frame")) then
-        v576:Destroy();
+  local function refreshCosmeticList()
+    for weaponCardIndex, weaponCard in ipairs(cosmeticScroll:GetChildren()) do
+      if (weaponCard:IsA("TextButton") or weaponCard:IsA("Frame")) then
+        weaponCard:Destroy();
       end
     end
-    local v531 = v307;
-    if not v531 then
+    local selectedWeapon = selectedWeapon;
+    if not selectedWeapon then
       return;
     end
-    local v532 = (v402.Text or ""):lower();
-    local v533 = {};
-    for v577, v578 in pairs(v13.Cosmetics) do
-      if v438(v578, v577, v531) then
-        if ((v532 == "") or v577:lower():find(v532, 1 - 0, true)) then
-          v533[#v533 + 1] = v577;
+    local cosmeticSearchText = (cosmeticSearchBox.Text or ""):lower();
+    local filteredCosmetics = {};
+    for cosmeticName, cosmeticDefinition in pairs(cosmeticLibrary.Cosmetics) do
+      if isCosmeticVisibleForWeapon(cosmeticDefinition, cosmeticName, selectedWeapon) then
+        if ((cosmeticSearchText == "") or cosmeticName:lower():find(cosmeticSearchText, 1 - 0, true)) then
+          filteredCosmetics[#filteredCosmetics + 1] = cosmeticName;
         end
       end
     end
-    table.sort(v533);
-    for v579, v580 in ipairs(v533) do
-      local v581 = 0 - 0;
-      local v582;
-      local v583;
-      local v584;
-      local v585;
-      local v586;
-      local v587;
+    table.sort(filteredCosmetics);
+    for cosmeticCardIndex, cosmeticName in ipairs(filteredCosmetics) do
+      local cosmeticCardLoopState = 0 - 0;
+      local cosmeticDefinition;
+      local cosmeticCard;
+      local cosmeticCardStroke;
+      local cosmeticImage;
+      local cosmeticImageLabel;
+      local cosmeticNameLabel;
       while true do
-        if (v581 == (1 + 1)) then
-          Instance.new("UICorner", v583).CornerRadius = UDim.new(0, 1073 - (138 + 930));
-          v584 = Instance.new("UIStroke");
-          v584.Color = v149[v582.Rarity] or Color3.fromRGB(55 + 5, 47 + 13, 1086 - (334 + 677));
-          v584.Thickness = 1 + 0;
-          v584.Transparency = 0.4 - 0;
-          v581 = 1769 - (459 + 1307);
+        if (cosmeticCardLoopState == (1 + 1)) then
+          Instance.new("UICorner", cosmeticCard).CornerRadius = UDim.new(0, 1073 - (138 + 930));
+          cosmeticCardStroke = Instance.new("UIStroke");
+          cosmeticCardStroke.Color = categoryColors[cosmeticDefinition.Rarity] or Color3.fromRGB(55 + 5, 47 + 13, 1086 - (334 + 677));
+          cosmeticCardStroke.Thickness = 1 + 0;
+          cosmeticCardStroke.Transparency = 0.4 - 0;
+          cosmeticCardLoopState = 1769 - (459 + 1307);
         end
-        if (v581 == (1873 - (474 + 1396))) then
-          v584.Parent = v583;
-          v585 = v582.Image;
-          if (not v585 or (v585 == "")) then
-            v585 = v437();
+        if (cosmeticCardLoopState == (1873 - (474 + 1396))) then
+          cosmeticCardStroke.Parent = cosmeticCard;
+          cosmeticImage = cosmeticDefinition.Image;
+          if (not cosmeticImage or (cosmeticImage == "")) then
+            cosmeticImage = getSelectedWeaponImage();
           end
-          v586 = Instance.new("ImageLabel");
-          v586.Size = UDim2.new(1 - 0, -(8 + 0), 0 + 0, 171 - 111);
-          v581 = 1 + 3;
+          cosmeticImageLabel = Instance.new("ImageLabel");
+          cosmeticImageLabel.Size = UDim2.new(1 - 0, -(8 + 0), 0 + 0, 171 - 111);
+          cosmeticCardLoopState = 1 + 3;
         end
-        if (v581 == (7 - 3)) then
-          v586.Position = UDim2.new(0, 13 - 9, 0, 4);
-          v586.BackgroundTransparency = 4 - 3;
-          v586.Image = v585;
-          v586.ScaleType = Enum.ScaleType.Fit;
-          v586.ZIndex = 14;
-          v581 = 596 - (562 + 29);
+        if (cosmeticCardLoopState == (7 - 3)) then
+          cosmeticImageLabel.Position = UDim2.new(0, 13 - 9, 0, 4);
+          cosmeticImageLabel.BackgroundTransparency = 4 - 3;
+          cosmeticImageLabel.Image = cosmeticImage;
+          cosmeticImageLabel.ScaleType = Enum.ScaleType.Fit;
+          cosmeticImageLabel.ZIndex = 14;
+          cosmeticCardLoopState = 596 - (562 + 29);
         end
-        if (v581 == (5 + 0)) then
-          v586.Parent = v583;
-          v587 = Instance.new("TextLabel");
-          v587.Size = UDim2.new(1421 - (1004 + 416), -(1427 - (374 + 1045)), 0 + 0, 80 - 54);
-          v587.Position = UDim2.new(638 - (448 + 190), 2 + 2, 1 + 0, -(88 - 58));
-          v587.BackgroundTransparency = 1 + 0;
-          v581 = 6;
+        if (cosmeticCardLoopState == (5 + 0)) then
+          cosmeticImageLabel.Parent = cosmeticCard;
+          cosmeticNameLabel = Instance.new("TextLabel");
+          cosmeticNameLabel.Size = UDim2.new(1421 - (1004 + 416), -(1427 - (374 + 1045)), 0 + 0, 80 - 54);
+          cosmeticNameLabel.Position = UDim2.new(638 - (448 + 190), 2 + 2, 1 + 0, -(88 - 58));
+          cosmeticNameLabel.BackgroundTransparency = 1 + 0;
+          cosmeticCardLoopState = 6;
         end
-        if (7 == v581) then
-          v587.TextXAlignment = Enum.TextXAlignment.Center;
-          v587.TextYAlignment = Enum.TextYAlignment.Center;
-          v587.ZIndex = 10 + 4;
-          v587.Parent = v583;
-          v583.MouseEnter:Connect(function()
-            v583.BackgroundColor3 = Color3.fromRGB(153 - 113, 130 - 88, 1542 - (1307 + 187));
-            v584.Transparency = 0;
+        if (7 == cosmeticCardLoopState) then
+          cosmeticNameLabel.TextXAlignment = Enum.TextXAlignment.Center;
+          cosmeticNameLabel.TextYAlignment = Enum.TextYAlignment.Center;
+          cosmeticNameLabel.ZIndex = 10 + 4;
+          cosmeticNameLabel.Parent = cosmeticCard;
+          cosmeticCard.MouseEnter:Connect(function()
+            cosmeticCard.BackgroundColor3 = Color3.fromRGB(153 - 113, 130 - 88, 1542 - (1307 + 187));
+            cosmeticCardStroke.Transparency = 0;
           end);
-          v581 = 31 - 23;
+          cosmeticCardLoopState = 31 - 23;
         end
-        if (0 == v581) then
-          v582 = v13.Cosmetics[v580];
-          v583 = Instance.new("TextButton");
-          v583.Size = UDim2.new(0 - 0, 196 - 112, 0 - 0, 779 - (232 + 451));
-          v583.BackgroundColor3 = Color3.fromRGB(28, 28 + 1, 31 + 3);
-          v583.BorderSizePixel = 564 - (510 + 54);
-          v581 = 1 - 0;
+        if (0 == cosmeticCardLoopState) then
+          cosmeticDefinition = cosmeticLibrary.Cosmetics[cosmeticName];
+          cosmeticCard = Instance.new("TextButton");
+          cosmeticCard.Size = UDim2.new(0 - 0, 196 - 112, 0 - 0, 779 - (232 + 451));
+          cosmeticCard.BackgroundColor3 = Color3.fromRGB(28, 28 + 1, 31 + 3);
+          cosmeticCard.BorderSizePixel = 564 - (510 + 54);
+          cosmeticCardLoopState = 1 - 0;
         end
-        if (v581 == (44 - (13 + 23))) then
-          v583.MouseLeave:Connect(function()
-            local v942 = 0 - 0;
-            local v943;
+        if (cosmeticCardLoopState == (44 - (13 + 23))) then
+          cosmeticCard.MouseLeave:Connect(function()
+            local cosmeticCardLeaveLoopState = 0 - 0;
+            local cosmeticCardLeaveSubState;
             while true do
-              if ((0 - 0) == v942) then
-                v943 = 0;
+              if ((0 - 0) == cosmeticCardLeaveLoopState) then
+                cosmeticCardLeaveSubState = 0;
                 while true do
-                  if ((0 - 0) == v943) then
-                    v583.BackgroundColor3 = Color3.fromRGB(1116 - (830 + 258), 102 - 73, 64 - 30);
-                    v584.Transparency = 0.4 + 0;
+                  if ((0 - 0) == cosmeticCardLeaveSubState) then
+                    cosmeticCard.BackgroundColor3 = Color3.fromRGB(1116 - (830 + 258), 102 - 73, 64 - 30);
+                    cosmeticCardStroke.Transparency = 0.4 + 0;
                     break;
                   end
                 end
@@ -1900,16 +1900,16 @@ do
               end
             end
           end);
-          v583.MouseButton1Click:Connect(function()
-            local v944 = 0 + 0;
-            local v945;
+          cosmeticCard.MouseButton1Click:Connect(function()
+            local cosmeticCardClickLoopState = 0 + 0;
+            local cosmeticCardClickSubState;
             while true do
-              if (v944 == (0 + 0)) then
-                v945 = 1441 - (860 + 581);
+              if (cosmeticCardClickLoopState == (0 + 0)) then
+                cosmeticCardClickSubState = 1441 - (860 + 581);
                 while true do
-                  if (v945 == (0 - 0)) then
-                    v150("Applied!");
-                    v151(v531, v308, v580, false);
+                  if (cosmeticCardClickSubState == (0 - 0)) then
+                    showNotification("Applied!");
+                    applyCosmetic(selectedWeapon, selectedCosmeticType, cosmeticName, false);
                     break;
                   end
                 end
@@ -1919,83 +1919,83 @@ do
           end);
           break;
         end
-        if (v581 == (5 + 1)) then
-          local v843 = 0;
+        if (cosmeticCardLoopState == (5 + 1)) then
+          local cosmeticNameLoopState = 0;
           while true do
-            if (v843 == (0 + 0)) then
-              v587.Text = v580;
-              v587.TextColor3 = Color3.fromRGB(194 + 26, 97 + 123, 471 - (237 + 4));
-              v843 = 2 - 1;
+            if (cosmeticNameLoopState == (0 + 0)) then
+              cosmeticNameLabel.Text = cosmeticName;
+              cosmeticNameLabel.TextColor3 = Color3.fromRGB(194 + 26, 97 + 123, 471 - (237 + 4));
+              cosmeticNameLoopState = 2 - 1;
             end
-            if (v843 == (4 - 2)) then
-              v587.TextWrapped = true;
-              v581 = 12 - 5;
+            if (cosmeticNameLoopState == (4 - 2)) then
+              cosmeticNameLabel.TextWrapped = true;
+              cosmeticCardLoopState = 12 - 5;
               break;
             end
-            if (v843 == 1) then
-              v587.TextSize = 9 + 1;
-              v587.Font = Enum.Font.Gotham;
-              v843 = 2 + 0;
+            if (cosmeticNameLoopState == 1) then
+              cosmeticNameLabel.TextSize = 9 + 1;
+              cosmeticNameLabel.Font = Enum.Font.Gotham;
+              cosmeticNameLoopState = 2 + 0;
             end
           end
         end
-        if (v581 == (3 - 2)) then
-          v583.Text = "";
-          v583.AutoButtonColor = false;
-          v583.LayoutOrder = v579;
-          v583.ZIndex = 21 - 8;
-          v583.Parent = v420;
-          v581 = 1343 - (391 + 950);
+        if (cosmeticCardLoopState == (3 - 2)) then
+          cosmeticCard.Text = "";
+          cosmeticCard.AutoButtonColor = false;
+          cosmeticCard.LayoutOrder = cosmeticCardIndex;
+          cosmeticCard.ZIndex = 21 - 8;
+          cosmeticCard.Parent = cosmeticScroll;
+          cosmeticCardLoopState = 1343 - (391 + 950);
         end
       end
     end
   end
-  local function v440()
-    for v588, v589 in ipairs(v354:GetChildren()) do
-      if (v589:IsA("TextButton") or v589:IsA("Frame")) then
-        v589:Destroy();
+  local function refreshWeaponList()
+    for weaponChildIndex, weaponChild in ipairs(weaponScroll:GetChildren()) do
+      if (weaponChild:IsA("TextButton") or weaponChild:IsA("Frame")) then
+        weaponChild:Destroy();
       end
     end
-    local v534 = (v335.Text or ""):lower();
-    local v535 = {};
-    local v536 = {};
-    local function v537(v590)
-      local v591 = 0;
+    local weaponSearchText = (weaponSearchBox.Text or ""):lower();
+    local filteredWeapons = {};
+    local seenWeapons = {};
+    local function addWeaponToList(weaponName)
+      local weaponAddLoopState = 0;
       while true do
-        if (v591 == (0 + 0)) then
-          if ((type(v590) ~= "string") or v536[v590]) then
+        if (weaponAddLoopState == (0 + 0)) then
+          if ((type(weaponName) ~= "string") or seenWeapons[weaponName]) then
             return;
           end
-          if (v590 == "MISSING_WEAPON") then
+          if (weaponName == "MISSING_WEAPON") then
             return;
           end
-          v591 = 1 + 0;
+          weaponAddLoopState = 1 + 0;
         end
-        if (v591 == 1) then
-          v536[v590] = true;
-          if ((v534 == "") or v590:lower():find(v534, 1, true)) then
-            v535[#v535 + (2 - 1)] = v590;
+        if (weaponAddLoopState == 1) then
+          seenWeapons[weaponName] = true;
+          if ((weaponSearchText == "") or weaponName:lower():find(weaponSearchText, 1, true)) then
+            filteredWeapons[#filteredWeapons + (2 - 1)] = weaponName;
           end
           break;
         end
       end
     end
     pcall(function()
-      local v592 = 1426 - (85 + 1341);
-      local v593;
+      local weaponLoadLoopState = 1426 - (85 + 1341);
+      local weaponLoadSubState;
       while true do
-        if (v592 == 0) then
-          v593 = 0 - 0;
+        if (weaponLoadLoopState == 0) then
+          weaponLoadSubState = 0 - 0;
           while true do
-            if (v593 == (0 - 0)) then
-              if (type(v16.ItemOrder) == "table") then
-                for v1062, v1063 in ipairs(v16.ItemOrder) do
-                  v537(v1063);
+            if (weaponLoadSubState == (0 - 0)) then
+              if (type(itemLibrary.ItemOrder) == "table") then
+                for weaponIndex, weaponName in ipairs(itemLibrary.ItemOrder) do
+                  addWeaponToList(weaponName);
                 end
               end
-              if ((#v535 == (0 + 0)) and (type(v16.Items) == "table")) then
-                for v1064 in pairs(v16.Items) do
-                  v537(v1064);
+              if ((#filteredWeapons == (0 + 0)) and (type(itemLibrary.Items) == "table")) then
+                for weaponName in pairs(itemLibrary.Items) do
+                  addWeaponToList(weaponName);
                 end
               end
               break;
@@ -2005,61 +2005,61 @@ do
         end
       end
     end);
-    table.sort(v535);
-    for v594, v595 in ipairs(v535) do
-      local v596 = 0 - 0;
-      local v597;
-      local v598;
-      local v599;
-      local v600;
-      local v601;
-      local v602;
+    table.sort(filteredWeapons);
+    for weaponCardIndex, weaponName in ipairs(filteredWeapons) do
+      local weaponCardLoopState = 0 - 0;
+      local weaponImage;
+      local weaponImageLookupSucceeded;
+      local weaponViewModel;
+      local weaponCard;
+      local weaponImageLabel;
+      local weaponNameLabel;
       while true do
-        if (v596 == (377 - (45 + 327))) then
-          v602.TextXAlignment = Enum.TextXAlignment.Center;
-          v602.TextYAlignment = Enum.TextYAlignment.Center;
-          v602.ZIndex = 25 - 11;
-          v602.Parent = v600;
-          if (v595 == v307) then
-            v600.BackgroundColor3 = v29;
+        if (weaponCardLoopState == (377 - (45 + 327))) then
+          weaponNameLabel.TextXAlignment = Enum.TextXAlignment.Center;
+          weaponNameLabel.TextYAlignment = Enum.TextYAlignment.Center;
+          weaponNameLabel.ZIndex = 25 - 11;
+          weaponNameLabel.Parent = weaponCard;
+          if (weaponName == selectedWeapon) then
+            weaponCard.BackgroundColor3 = accentColor;
           end
-          v600.MouseEnter:Connect(function()
-            if (v595 ~= v307) then
-              v600.BackgroundColor3 = Color3.fromRGB(542 - (444 + 58), 38 + 4, 21 + 27);
+          weaponCard.MouseEnter:Connect(function()
+            if (weaponName ~= selectedWeapon) then
+              weaponCard.BackgroundColor3 = Color3.fromRGB(542 - (444 + 58), 38 + 4, 21 + 27);
             end
           end);
-          v596 = 6;
+          weaponCardLoopState = 6;
         end
-        if (v596 == (1 + 0)) then
-          v600.BorderSizePixel = 0 + 0;
-          v600.Text = "";
-          v600.AutoButtonColor = false;
-          v600.LayoutOrder = v594;
-          v600.ZIndex = 37 - 24;
-          v600.Parent = v354;
-          v596 = 2;
+        if (weaponCardLoopState == (1 + 0)) then
+          weaponCard.BorderSizePixel = 0 + 0;
+          weaponCard.Text = "";
+          weaponCard.AutoButtonColor = false;
+          weaponCard.LayoutOrder = weaponCardIndex;
+          weaponCard.ZIndex = 37 - 24;
+          weaponCard.Parent = weaponScroll;
+          weaponCardLoopState = 2;
         end
-        if (v596 == (1738 - (64 + 1668))) then
-          v600.MouseLeave:Connect(function()
-            if (v595 ~= v307) then
-              v600.BackgroundColor3 = Color3.fromRGB(2001 - (1227 + 746), 88 - 59, 34);
+        if (weaponCardLoopState == (1738 - (64 + 1668))) then
+          weaponCard.MouseLeave:Connect(function()
+            if (weaponName ~= selectedWeapon) then
+              weaponCard.BackgroundColor3 = Color3.fromRGB(2001 - (1227 + 746), 88 - 59, 34);
             end
           end);
-          v600.MouseButton1Click:Connect(function()
-            local v946 = 0 + 0;
-            local v947;
+          weaponCard.MouseButton1Click:Connect(function()
+            local weaponCardClickLoopState = 0 + 0;
+            local weaponCardClickSubState;
             while true do
-              if (v946 == (0 - 0)) then
-                v947 = 494 - (415 + 79);
+              if (weaponCardClickLoopState == (0 - 0)) then
+                weaponCardClickSubState = 494 - (415 + 79);
                 while true do
-                  if (v947 == (0 + 0)) then
-                    v307 = v595;
-                    v379.Text = v595;
-                    v947 = 1 + 0;
+                  if (weaponCardClickSubState == (0 + 0)) then
+                    selectedWeapon = weaponName;
+                    selectedWeaponLabel.Text = weaponName;
+                    weaponCardClickSubState = 1 + 0;
                   end
-                  if (v947 == (492 - (142 + 349))) then
-                    v440();
-                    v439();
+                  if (weaponCardClickSubState == (492 - (142 + 349))) then
+                    refreshWeaponList();
+                    refreshCosmeticList();
                     break;
                   end
                 end
@@ -2069,210 +2069,210 @@ do
           end);
           break;
         end
-        if ((0 + 0) == v596) then
-          v597 = "";
-          v598, v599 = pcall(function()
-            return v16.ViewModels and v16.ViewModels[v595];
+        if ((0 + 0) == weaponCardLoopState) then
+          weaponImage = "";
+          weaponImageLookupSucceeded, weaponViewModel = pcall(function()
+            return itemLibrary.ViewModels and itemLibrary.ViewModels[weaponName];
           end);
-          if (v598 and v599 and (type(v599.Image) == "string")) then
-            v597 = v599.Image;
+          if (weaponImageLookupSucceeded and weaponViewModel and (type(weaponViewModel.Image) == "string")) then
+            weaponImage = weaponViewModel.Image;
           end
-          v600 = Instance.new("TextButton");
-          v600.Size = UDim2.new(697 - (335 + 362), 131 - 35, 0 + 0, 156 - 52);
-          v600.BackgroundColor3 = Color3.fromRGB(20 + 8, 78 - 49, 126 - 92);
-          v596 = 2 - 1;
+          weaponCard = Instance.new("TextButton");
+          weaponCard.Size = UDim2.new(697 - (335 + 362), 131 - 35, 0 + 0, 156 - 52);
+          weaponCard.BackgroundColor3 = Color3.fromRGB(20 + 8, 78 - 49, 126 - 92);
+          weaponCardLoopState = 2 - 1;
         end
-        if ((1868 - (1710 + 154)) == v596) then
-          v602.BackgroundTransparency = 319 - (200 + 118);
-          v602.Text = v595;
-          v602.TextColor3 = Color3.fromRGB(786 - (237 + 329), 88 + 132, 152 + 78);
-          v602.TextSize = 17 - 7;
-          v602.Font = Enum.Font.Gotham;
-          v602.TextWrapped = true;
-          v596 = 7 - 2;
+        if ((1868 - (1710 + 154)) == weaponCardLoopState) then
+          weaponNameLabel.BackgroundTransparency = 319 - (200 + 118);
+          weaponNameLabel.Text = weaponName;
+          weaponNameLabel.TextColor3 = Color3.fromRGB(786 - (237 + 329), 88 + 132, 152 + 78);
+          weaponNameLabel.TextSize = 17 - 7;
+          weaponNameLabel.Font = Enum.Font.Gotham;
+          weaponNameLabel.TextWrapped = true;
+          weaponCardLoopState = 7 - 2;
         end
-        if (v596 == (3 + 0)) then
-          v601.ScaleType = Enum.ScaleType.Fit;
-          v601.ZIndex = 14 + 0;
-          v601.Parent = v600;
-          v602 = Instance.new("TextLabel");
-          v602.Size = UDim2.new(1 + 0, -(2 + 6), 0 - 0, 851 - (344 + 477));
-          v602.Position = UDim2.new(1250 - (363 + 887), 6 - 2, 4 - 3, -(6 + 28));
-          v596 = 1765 - (1188 + 573);
+        if (weaponCardLoopState == (3 + 0)) then
+          weaponImageLabel.ScaleType = Enum.ScaleType.Fit;
+          weaponImageLabel.ZIndex = 14 + 0;
+          weaponImageLabel.Parent = weaponCard;
+          weaponNameLabel = Instance.new("TextLabel");
+          weaponNameLabel.Size = UDim2.new(1 + 0, -(2 + 6), 0 - 0, 851 - (344 + 477));
+          weaponNameLabel.Position = UDim2.new(1250 - (363 + 887), 6 - 2, 4 - 3, -(6 + 28));
+          weaponCardLoopState = 1765 - (1188 + 573);
         end
-        if ((1 + 1) == v596) then
-          Instance.new("UICorner", v600).CornerRadius = UDim.new(0 - 0, 4 + 1);
-          v601 = Instance.new("ImageLabel");
-          v601.Size = UDim2.new(1665 - (674 + 990), -8, 0 + 0, 27 + 37);
-          v601.Position = UDim2.new(0 - 0, 1059 - (507 + 548), 1529 - (508 + 1021), 4 + 0);
-          v601.BackgroundTransparency = 1;
-          v601.Image = v597;
-          v596 = 840 - (289 + 548);
+        if ((1 + 1) == weaponCardLoopState) then
+          Instance.new("UICorner", weaponCard).CornerRadius = UDim.new(0 - 0, 4 + 1);
+          weaponImageLabel = Instance.new("ImageLabel");
+          weaponImageLabel.Size = UDim2.new(1665 - (674 + 990), -8, 0 + 0, 27 + 37);
+          weaponImageLabel.Position = UDim2.new(0 - 0, 1059 - (507 + 548), 1529 - (508 + 1021), 4 + 0);
+          weaponImageLabel.BackgroundTransparency = 1;
+          weaponImageLabel.Image = weaponImage;
+          weaponCardLoopState = 840 - (289 + 548);
         end
       end
     end
   end
-  v440();
-  v436();
-  for v538, v539 in ipairs({ "Skin", "Wrap", "Charm" }) do
-    local v540 = 0 + 0;
-    local v541;
+  refreshWeaponList();
+  updateCosmeticTypeButtons();
+  for cosmeticTypeIndex, cosmeticTypeName in ipairs({ "Skin", "Wrap", "Charm" }) do
+    local cosmeticTypeLoopState = 0 + 0;
+    local cosmeticTypeButton;
     while true do
-      if (v540 == (2 + 1)) then
-        v541.MouseButton1Click:Connect(function()
-          v308 = v539;
-          v436();
-          v439();
+      if (cosmeticTypeLoopState == (2 + 1)) then
+        cosmeticTypeButton.MouseButton1Click:Connect(function()
+          selectedCosmeticType = cosmeticTypeName;
+          updateCosmeticTypeButtons();
+          refreshCosmeticList();
         end);
-        v435[#v435 + (1502 - (251 + 1250))] = { ["name"] = v539, ["btn"] = v541 };
+        cosmeticTypeButtonEntries[#cosmeticTypeButtonEntries + (1502 - (251 + 1250))] = { ["name"] = cosmeticTypeName, ["btn"] = cosmeticTypeButton };
         break;
       end
-      if ((2 - 1) == v540) then
-        v541.Text = v539;
-        v541.TextColor3 = Color3.fromRGB(124 + 56, 83 + 97, 99 + 96);
-        v541.TextSize = 1043 - (809 + 223);
-        v541.Font = Enum.Font.GothamMedium;
-        v540 = 2 - 0;
+      if ((2 - 1) == cosmeticTypeLoopState) then
+        cosmeticTypeButton.Text = cosmeticTypeName;
+        cosmeticTypeButton.TextColor3 = Color3.fromRGB(124 + 56, 83 + 97, 99 + 96);
+        cosmeticTypeButton.TextSize = 1043 - (809 + 223);
+        cosmeticTypeButton.Font = Enum.Font.GothamMedium;
+        cosmeticTypeLoopState = 2 - 0;
       end
-      if (v540 == (0 - 0)) then
-        v541 = Instance.new("TextButton");
-        v541.Size = UDim2.new(0 - 0, 1972 - (122 + 1782), 1 + 0, 0);
-        v541.BackgroundColor3 = Color3.fromRGB(15 + 13, 646 - (14 + 603), 163 - (118 + 11));
-        v541.BorderSizePixel = 0 + 0;
-        v540 = 2 - 1;
+      if (cosmeticTypeLoopState == (0 - 0)) then
+        cosmeticTypeButton = Instance.new("TextButton");
+        cosmeticTypeButton.Size = UDim2.new(0 - 0, 1972 - (122 + 1782), 1 + 0, 0);
+        cosmeticTypeButton.BackgroundColor3 = Color3.fromRGB(15 + 13, 646 - (14 + 603), 163 - (118 + 11));
+        cosmeticTypeButton.BorderSizePixel = 0 + 0;
+        cosmeticTypeLoopState = 2 - 1;
       end
-      if (v540 == 2) then
-        v541.AutoButtonColor = false;
-        v541.ZIndex = 13 + 0;
-        v541.Parent = v390;
-        Instance.new("UICorner", v541).CornerRadius = UDim.new(0 + 0, 11 - 7);
-        v540 = 14 - 11;
+      if (cosmeticTypeLoopState == 2) then
+        cosmeticTypeButton.AutoButtonColor = false;
+        cosmeticTypeButton.ZIndex = 13 + 0;
+        cosmeticTypeButton.Parent = cosmeticTypeButtons;
+        Instance.new("UICorner", cosmeticTypeButton).CornerRadius = UDim.new(0 + 0, 11 - 7);
+        cosmeticTypeLoopState = 14 - 11;
       end
     end
   end
-  v436();
-  v335:GetPropertyChangedSignal("Text"):Connect(v440);
-  v402:GetPropertyChangedSignal("Text"):Connect(v439);
+  updateCosmeticTypeButtons();
+  weaponSearchBox:GetPropertyChangedSignal("Text"):Connect(refreshWeaponList);
+  cosmeticSearchBox:GetPropertyChangedSignal("Text"):Connect(refreshCosmeticList);
 end
 do
-  local v441 = v139["Settings"];
-  local v442 = v145(v441, 950 - (551 + 398));
-  local v443, v444 = v144(v442, "Keybind", 1 + 0);
-  local v445 = Instance.new("TextButton");
-  v445.Size = UDim2.new(1 + 0, 0 + 0, 0 - 0, 27 + 5);
-  v445.BackgroundColor3 = Color3.fromRGB(104 - 76, 66 - 37, 12 + 22);
-  v445.Text = v19.ToggleKey;
-  v445.TextColor3 = v29;
-  v445.TextSize = 14;
-  v445.Font = Enum.Font.GothamBold;
-  v445.AutoButtonColor = false;
-  v445.LayoutOrder = 3 - 2;
-  v445.ZIndex = 297 - (242 + 42);
-  v445.Parent = v444;
-  Instance.new("UICorner", v445).CornerRadius = UDim.new(0, 9 - 4);
-  v445.MouseButton1Click:Connect(function()
-    if v21 then
+  local settingsPage = tabPages["Settings"];
+  local settingsRow = createRow(settingsPage, 950 - (551 + 398));
+  local keybindSection, keybindContent = createSection(settingsRow, "Keybind", 1 + 0);
+  local keybindButton = Instance.new("TextButton");
+  keybindButton.Size = UDim2.new(1 + 0, 0 + 0, 0 - 0, 27 + 5);
+  keybindButton.BackgroundColor3 = Color3.fromRGB(104 - 76, 66 - 37, 12 + 22);
+  keybindButton.Text = config.ToggleKey;
+  keybindButton.TextColor3 = accentColor;
+  keybindButton.TextSize = 14;
+  keybindButton.Font = Enum.Font.GothamBold;
+  keybindButton.AutoButtonColor = false;
+  keybindButton.LayoutOrder = 3 - 2;
+  keybindButton.ZIndex = 297 - (242 + 42);
+  keybindButton.Parent = keybindContent;
+  Instance.new("UICorner", keybindButton).CornerRadius = UDim.new(0, 9 - 4);
+  keybindButton.MouseButton1Click:Connect(function()
+    if isMenuOpen then
       return;
     end
-    v21 = true;
-    v445.Text = "Press key...";
-    local v543;
-    v543 = v44.InputBegan:Connect(function(v603, v604)
-      if (v603.UserInputType == Enum.UserInputType.Keyboard) then
-        local v795 = 0 + 0;
+    isMenuOpen = true;
+    keybindButton.Text = "Press key...";
+    local keybindInputConnection;
+    keybindInputConnection = guiService.InputBegan:Connect(function(keybindInput, keybindProcessed)
+      if (keybindInput.UserInputType == Enum.UserInputType.Keyboard) then
+        local keybindCaptureLoopState = 0 + 0;
         while true do
-          if (v795 == (91 - (40 + 49))) then
-            v27();
-            v543:Disconnect();
+          if (keybindCaptureLoopState == (91 - (40 + 49))) then
+            saveConfig();
+            keybindInputConnection:Disconnect();
             break;
           end
-          if (v795 == (0 - 0)) then
-            v19.ToggleKey = v603.KeyCode.Name;
-            v30 = v603.KeyCode;
-            v795 = 3 - 2;
+          if (keybindCaptureLoopState == (0 - 0)) then
+            config.ToggleKey = keybindInput.KeyCode.Name;
+            toggleKeyCode = keybindInput.KeyCode;
+            keybindCaptureLoopState = 3 - 2;
           end
-          if (v795 == (491 - (99 + 391))) then
-            v445.Text = v603.KeyCode.Name;
-            v21 = false;
-            v795 = 2 + 0;
+          if (keybindCaptureLoopState == (491 - (99 + 391))) then
+            keybindButton.Text = keybindInput.KeyCode.Name;
+            isMenuOpen = false;
+            keybindCaptureLoopState = 2 + 0;
           end
         end
       end
     end);
   end);
-  local v443, v459 = v144(v442, "Accent Color", 2 + 0);
-  local v460 = Instance.new("TextBox");
-  v460.Size = UDim2.new(1635 - (497 + 1137), 0 - 0, 0 - 0, 32 + 0);
-  v460.BackgroundColor3 = Color3.fromRGB(17 + 11, 76 - 47, 1638 - (1032 + 572));
-  v460.BorderSizePixel = 417 - (203 + 214);
-  v460.PlaceholderText = "RGB or Hex";
-  v460.Text = tostring(v19.Accent[1818 - (568 + 1249)]) .. ", " .. tostring(v19.Accent[2 + 0]) .. ", " .. tostring(v19.Accent[3]);
-  v460.TextColor3 = Color3.fromRGB(55 + 175, 552 - 322, 927 - 687);
-  v460.TextSize = 1318 - (913 + 393);
-  v460.Font = Enum.Font.Gotham;
-  v460.ClearTextOnFocus = false;
-  v460.LayoutOrder = 1404 - (1183 + 220);
-  v460.ZIndex = 36 - 23;
-  v460.Parent = v459;
-  Instance.new("UICorner", v460).CornerRadius = UDim.new(0 - 0, 6 - 1);
-  local v475 = Instance.new("UIPadding", v460);
-  v475.PaddingLeft = UDim.new(0 - 0, 418 - (269 + 141));
-  v147(v459, "Apply", function()
-    local v544 = 527 - (187 + 340);
-    local v545;
-    local v546;
-    local v547;
-    local v548;
+  local keybindSection, accentColorContent = createSection(settingsRow, "Accent Color", 2 + 0);
+  local accentColorInput = Instance.new("TextBox");
+  accentColorInput.Size = UDim2.new(1635 - (497 + 1137), 0 - 0, 0 - 0, 32 + 0);
+  accentColorInput.BackgroundColor3 = Color3.fromRGB(17 + 11, 76 - 47, 1638 - (1032 + 572));
+  accentColorInput.BorderSizePixel = 417 - (203 + 214);
+  accentColorInput.PlaceholderText = "RGB or Hex";
+  accentColorInput.Text = tostring(config.Accent[1818 - (568 + 1249)]) .. ", " .. tostring(config.Accent[2 + 0]) .. ", " .. tostring(config.Accent[3]);
+  accentColorInput.TextColor3 = Color3.fromRGB(55 + 175, 552 - 322, 927 - 687);
+  accentColorInput.TextSize = 1318 - (913 + 393);
+  accentColorInput.Font = Enum.Font.Gotham;
+  accentColorInput.ClearTextOnFocus = false;
+  accentColorInput.LayoutOrder = 1404 - (1183 + 220);
+  accentColorInput.ZIndex = 36 - 23;
+  accentColorInput.Parent = accentColorContent;
+  Instance.new("UICorner", accentColorInput).CornerRadius = UDim.new(0 - 0, 6 - 1);
+  local accentInputPadding = Instance.new("UIPadding", accentColorInput);
+  accentInputPadding.PaddingLeft = UDim.new(0 - 0, 418 - (269 + 141));
+  createPrimaryButton(accentColorContent, "Apply", function()
+    local accentApplyLoopState = 527 - (187 + 340);
+    local accentInputText;
+    local accentRed;
+    local accentGreen;
+    local accentBlue;
     while true do
-      if (v544 == (0 - 0)) then
-        v545 = v460.Text;
-        v546, v547, v548 = v545:match("(%d+)%s*,%s*(%d+)%s*,%s*(%d+)");
-        v544 = 1982 - (362 + 1619);
+      if (accentApplyLoopState == (0 - 0)) then
+        accentInputText = accentColorInput.Text;
+        accentRed, accentGreen, accentBlue = accentInputText:match("(%d+)%s*,%s*(%d+)%s*,%s*(%d+)");
+        accentApplyLoopState = 1982 - (362 + 1619);
       end
-      if (v544 == (1626 - (950 + 675))) then
-        if (v546 and v547 and v548) then
-          local v948 = 0 + 0;
+      if (accentApplyLoopState == (1626 - (950 + 675))) then
+        if (accentRed and accentGreen and accentBlue) then
+          local rgbAccentLoopState = 0 + 0;
           while true do
-            if (v948 == (1180 - (216 + 963))) then
-              v27();
+            if (rgbAccentLoopState == (1180 - (216 + 963))) then
+              saveConfig();
               return;
             end
-            if (v948 == 0) then
-              v29 = Color3.fromRGB(tonumber(v546), tonumber(v547), tonumber(v548));
-              v19.Accent = { tonumber(v546), tonumber(v547), tonumber(v548) };
-              v948 = 1 + 0;
+            if (rgbAccentLoopState == 0) then
+              accentColor = Color3.fromRGB(tonumber(accentRed), tonumber(accentGreen), tonumber(accentBlue));
+              config.Accent = { tonumber(accentRed), tonumber(accentGreen), tonumber(accentBlue) };
+              rgbAccentLoopState = 1 + 0;
             end
           end
         end
-        if ((v545:sub(1 + 0, 1602 - (635 + 966)) == "#") and (#v545 >= (6 + 1))) then
-          local v949 = 42 - (5 + 37);
-          local v950;
-          local v951;
-          local v952;
+        if ((accentInputText:sub(1 + 0, 1602 - (635 + 966)) == "#") and (#accentInputText >= (6 + 1))) then
+          local hexAccentLoopState = 42 - (5 + 37);
+          local hexAccentParseState;
+          local hexAccentText;
+          local hexAccentValue;
           while true do
-            if (v949 == (1 + 0)) then
-              v952 = nil;
+            if (hexAccentLoopState == (1 + 0)) then
+              hexAccentValue = nil;
               while true do
-                if (v950 == (2 - 1)) then
-                  if v952 then
-                    local v1090 = 0 - 0;
-                    local v1091;
+                if (hexAccentParseState == (2 - 1)) then
+                  if hexAccentValue then
+                    local hexAccentConversionLoopState = 0 - 0;
+                    local parsedAccentColor;
                     while true do
-                      if (v1090 == (1 + 0)) then
-                        v19.Accent = { math.floor(v1091.R * (120 + 135)), math.floor(v1091.G * (529 - 274)), math.floor(v1091.B * (631 - (365 + 11))) };
-                        v27();
+                      if (hexAccentConversionLoopState == (1 + 0)) then
+                        config.Accent = { math.floor(parsedAccentColor.R * (120 + 135)), math.floor(parsedAccentColor.G * (529 - 274)), math.floor(parsedAccentColor.B * (631 - (365 + 11))) };
+                        saveConfig();
                         break;
                       end
-                      if ((0 + 0) == v1090) then
-                        local v1114 = 0;
+                      if ((0 + 0) == hexAccentConversionLoopState) then
+                        local hexAccentConversionSubState = 0;
                         while true do
-                          if (v1114 == (0 - 0)) then
-                            v1091 = Color3.fromRGB(bit32.rshift(bit32.band(v952, 39956830 - 23245150), 12 + 4), bit32.rshift(bit32.band(v952, 65809 - (318 + 211)), 8), bit32.band(v952, 255));
-                            v29 = v1091;
-                            v1114 = 4 - 3;
+                          if (hexAccentConversionSubState == (0 - 0)) then
+                            parsedAccentColor = Color3.fromRGB(bit32.rshift(bit32.band(hexAccentValue, 39956830 - 23245150), 12 + 4), bit32.rshift(bit32.band(hexAccentValue, 65809 - (318 + 211)), 8), bit32.band(hexAccentValue, 255));
+                            accentColor = parsedAccentColor;
+                            hexAccentConversionSubState = 4 - 3;
                           end
-                          if (v1114 == (1588 - (963 + 624))) then
-                            v1090 = 925 - (837 + 87);
+                          if (hexAccentConversionSubState == (1588 - (963 + 624))) then
+                            hexAccentConversionLoopState = 925 - (837 + 87);
                             break;
                           end
                         end
@@ -2281,18 +2281,18 @@ do
                   end
                   break;
                 end
-                if (v950 == (0 + 0)) then
-                  v951 = v545:gsub("#", "");
-                  v952 = tonumber(v951, 862 - (518 + 328));
-                  v950 = 1 + 0;
+                if (hexAccentParseState == (0 + 0)) then
+                  hexAccentText = accentInputText:gsub("#", "");
+                  hexAccentValue = tonumber(hexAccentText, 862 - (518 + 328));
+                  hexAccentParseState = 1 + 0;
                 end
               end
               break;
             end
-            if (v949 == (0 - 0)) then
-              v950 = 0 - 0;
-              v951 = nil;
-              v949 = 318 - (301 + 16);
+            if (hexAccentLoopState == (0 - 0)) then
+              hexAccentParseState = 0 - 0;
+              hexAccentText = nil;
+              hexAccentLoopState = 318 - (301 + 16);
             end
           end
         end
@@ -2300,90 +2300,90 @@ do
       end
     end
   end, 5 - 3);
-  local v477 = v145(v441, 5 - 3);
-  local v443, v478 = v144(v477, "Mobile", 2 - 1);
-  local v479 = nil;
-  local v480 = v19.MobileButton;
-  v148(v478, "Mobile Menu Button", v480, function(v549)
-    v19.MobileButton = v549;
-    if v479 then
-      v479.Visible = v549;
+  local mobileSettingsRow = createRow(settingsPage, 5 - 3);
+  local keybindSection, mobileSectionContent = createSection(mobileSettingsRow, "Mobile", 2 - 1);
+  local mobileMenuButtonTarget = nil;
+  local mobileMenuInitialValue = config.MobileButton;
+  createToggle(mobileSectionContent, "Mobile Menu Button", mobileMenuInitialValue, function(mobileMenuEnabled)
+    config.MobileButton = mobileMenuEnabled;
+    if mobileMenuButtonTarget then
+      mobileMenuButtonTarget.Visible = mobileMenuEnabled;
     end
-    v27();
+    saveConfig();
   end, 1 + 0);
-  local v443, v481 = v144(v477, "Danger Zone", 2 + 0);
-  v146(v481, "Clear Saved Config", function()
-    local v551 = 0 - 0;
-    local v552;
+  local keybindSection, dangerZoneContent = createSection(mobileSettingsRow, "Danger Zone", 2 + 0);
+  createActionButton(dangerZoneContent, "Clear Saved Config", function()
+    local clearConfigLoopState = 0 - 0;
+    local clearConfigSubState;
     while true do
-      if (v551 == 0) then
-        v552 = 0 + 0;
+      if (clearConfigLoopState == 0) then
+        clearConfigSubState = 0 + 0;
         while true do
-          if (v552 == (1 + 2)) then
+          if (clearConfigSubState == (1 + 2)) then
             pcall(function()
-              v14.CurrentData:Replicate("CosmeticInventory");
-              v14.CurrentData:Replicate("WeaponInventory");
+              playerDataController.CurrentData:Replicate("CosmeticInventory");
+              playerDataController.CurrentData:Replicate("WeaponInventory");
             end);
-            v150("Config cleared!");
+            showNotification("Config cleared!");
             break;
           end
-          if (v552 == (0 - 0)) then
-            v20 = {};
-            v19.Skins = false;
-            v552 = 1 + 0;
+          if (clearConfigSubState == (0 - 0)) then
+            equippedCosmetics = {};
+            config.Skins = false;
+            clearConfigSubState = 1 + 0;
           end
-          if (v552 == (1 + 1)) then
-            v19.IndividualUnlocks = { ["Skin"] = {}, ["Wrap"] = {}, ["Charm"] = {} };
+          if (clearConfigSubState == (1 + 1)) then
+            config.IndividualUnlocks = { ["Skin"] = {}, ["Wrap"] = {}, ["Charm"] = {} };
             pcall(function()
-              if (delfile and isfile and isfile(v18)) then
-                delfile(v18);
+              if (delfile and isfile and isfile(configFileName)) then
+                delfile(configFileName);
               elseif writefile then
-                writefile(v18, "{}");
+                writefile(configFileName, "{}");
               end
             end);
-            v552 = 1022 - (829 + 190);
+            clearConfigSubState = 1022 - (829 + 190);
           end
-          if ((3 - 2) == v552) then
-            v19.Wraps = false;
-            v19.Charms = false;
-            v552 = 2 - 0;
+          if ((3 - 2) == clearConfigSubState) then
+            config.Wraps = false;
+            config.Charms = false;
+            clearConfigSubState = 2 - 0;
           end
         end
         break;
       end
     end
   end, 1);
-  local function v482()
-    local v553 = 0 - 0;
-    local v554;
+  local function unloadScript()
+    local unloadLoopState = 0 - 0;
+    local unloadSubState;
     while true do
-      if (0 == v553) then
-        v554 = 260 - (197 + 63);
+      if (0 == unloadLoopState) then
+        unloadSubState = 260 - (197 + 63);
         while true do
-          if (v554 == 2) then
+          if (unloadSubState == 2) then
             _G.ApolloFreeUnload = nil;
             pcall(function()
-              if v46 then
-                v46:Destroy();
+              if screenGui then
+                screenGui:Destroy();
               end
             end);
-            v554 = 7 - 4;
+            unloadSubState = 7 - 4;
           end
-          if (v554 == (1 + 0)) then
-            for v1032, v1033 in ipairs(v23) do
-              pcall(v1033);
+          if (unloadSubState == (1 + 0)) then
+            for cleanupIndex, cleanupCallback in ipairs(cleanupCallbacks) do
+              pcall(cleanupCallback);
             end
-            v23 = {};
-            v554 = 1 + 1;
+            cleanupCallbacks = {};
+            unloadSubState = 1 + 1;
           end
-          if (v554 == (1 + 2)) then
+          if (unloadSubState == (1 + 2)) then
             pcall(function()
-              if (v14.CurrentData and v14.CurrentData.Replicate) then
-                local v1051 = 0 - 0;
+              if (playerDataController.CurrentData and playerDataController.CurrentData.Replicate) then
+                local inventoryReplicateLoopState = 0 - 0;
                 while true do
-                  if (v1051 == (0 + 0)) then
-                    v14.CurrentData:Replicate("CosmeticInventory");
-                    v14.CurrentData:Replicate("WeaponInventory");
+                  if (inventoryReplicateLoopState == (0 + 0)) then
+                    playerDataController.CurrentData:Replicate("CosmeticInventory");
+                    playerDataController.CurrentData:Replicate("WeaponInventory");
                     break;
                   end
                 end
@@ -2391,90 +2391,90 @@ do
             end);
             break;
           end
-          if (v554 == (0 + 0)) then
-            if v22 then
+          if (unloadSubState == (0 + 0)) then
+            if isBusy then
               return;
             end
-            v22 = true;
-            v554 = 1370 - (618 + 751);
+            isBusy = true;
+            unloadSubState = 1370 - (618 + 751);
           end
         end
         break;
       end
     end
   end
-  _G.ApolloFreeUnload = v482;
-  v146(v481, "Unload Script", v482, 615 - (520 + 93));
-  local v483 = Instance.new("TextButton");
-  v483.Size = UDim2.new(0 + 0, 346 - (259 + 17), 0 - 0, 32);
-  v483.Position = UDim2.new(0, 1 + 15, 0, 36 + 64);
-  v483.BackgroundColor3 = Color3.fromRGB(67 - 47, 21, 1531 - (396 + 1110));
-  v483.Text = "MENU";
-  v483.TextColor3 = v29;
-  v483.TextSize = 603 - (396 + 195);
-  v483.Font = Enum.Font.GothamBold;
-  v483.AutoButtonColor = false;
-  v483.Active = true;
-  v483.Draggable = true;
-  v483.Visible = v19.MobileButton;
-  v483.ZIndex = 58 - 38;
-  v483.Parent = v46;
-  Instance.new("UICorner", v483).CornerRadius = UDim.new(0 + 0, 1767 - (440 + 1321));
-  v479 = v483;
-  v483.MouseButton1Click:Connect(function()
-    local v555 = 1829 - (1059 + 770);
+  _G.ApolloFreeUnload = unloadScript;
+  createActionButton(dangerZoneContent, "Unload Script", unloadScript, 615 - (520 + 93));
+  local mobileMenuButton = Instance.new("TextButton");
+  mobileMenuButton.Size = UDim2.new(0 + 0, 346 - (259 + 17), 0 - 0, 32);
+  mobileMenuButton.Position = UDim2.new(0, 1 + 15, 0, 36 + 64);
+  mobileMenuButton.BackgroundColor3 = Color3.fromRGB(67 - 47, 21, 1531 - (396 + 1110));
+  mobileMenuButton.Text = "MENU";
+  mobileMenuButton.TextColor3 = accentColor;
+  mobileMenuButton.TextSize = 603 - (396 + 195);
+  mobileMenuButton.Font = Enum.Font.GothamBold;
+  mobileMenuButton.AutoButtonColor = false;
+  mobileMenuButton.Active = true;
+  mobileMenuButton.Draggable = true;
+  mobileMenuButton.Visible = config.MobileButton;
+  mobileMenuButton.ZIndex = 58 - 38;
+  mobileMenuButton.Parent = screenGui;
+  Instance.new("UICorner", mobileMenuButton).CornerRadius = UDim.new(0 + 0, 1767 - (440 + 1321));
+  mobileMenuButtonTarget = mobileMenuButton;
+  mobileMenuButton.MouseButton1Click:Connect(function()
+    local mobileMenuToggleLoopState = 1829 - (1059 + 770);
     while true do
-      if (v555 == (0 - 0)) then
-        v59.Visible = not v59.Visible;
-        v52.Visible = v59.Visible;
+      if (mobileMenuToggleLoopState == (0 - 0)) then
+        mainWindow.Visible = not mainWindow.Visible;
+        backgroundOverlay.Visible = mainWindow.Visible;
         break;
       end
     end
   end);
 end
-for v499, v500 in ipairs(v140) do
-  if (v500.name == "Home") then
-    local v605 = 545 - (424 + 121);
+for tabButtonIndex, tabButtonEntry in ipairs(tabButtons) do
+  if (tabButtonEntry.name == "Home") then
+    local initialTabLoopState = 545 - (424 + 121);
     while true do
-      if (v605 == (1 + 1)) then
-        v141 = "Home";
+      if (initialTabLoopState == (1 + 1)) then
+        activeTab = "Home";
         break;
       end
-      if (v605 == (976 - (230 + 746))) then
-        v500.data.active = true;
-        v500.btn.TextColor3 = v29;
-        v605 = 1348 - (641 + 706);
+      if (initialTabLoopState == (976 - (230 + 746))) then
+        tabButtonEntry.data.active = true;
+        tabButtonEntry.btn.TextColor3 = accentColor;
+        initialTabLoopState = 1348 - (641 + 706);
       end
-      if (v605 == (1 + 0)) then
-        v500.underline.Visible = true;
-        v139["Home"].Visible = true;
-        v605 = 442 - (249 + 191);
+      if (initialTabLoopState == (1 + 0)) then
+        tabButtonEntry.underline.Visible = true;
+        tabPages["Home"].Visible = true;
+        initialTabLoopState = 442 - (249 + 191);
       end
     end
   end
 end
-v44.InputBegan:Connect(function(v501, v502)
-  local v503 = 48 - (39 + 9);
+guiService.InputBegan:Connect(function(globalInputObject, globalInputProcessed)
+  local globalMenuInputLoopState = 48 - (39 + 9);
   while true do
-    if (v503 == (266 - (38 + 228))) then
-      if v502 then
+    if (globalMenuInputLoopState == (266 - (38 + 228))) then
+      if globalInputProcessed then
         return;
       end
-      if v22 then
+      if isBusy then
         return;
       end
-      v503 = 4 - 3;
+      globalMenuInputLoopState = 4 - 3;
     end
-    if (v503 == (1 + 0)) then
-      if v21 then
+    if (globalMenuInputLoopState == (1 + 0)) then
+      if isMenuOpen then
         return;
       end
-      if (v501.KeyCode == v30) then
-        local v886 = 0 - 0;
+      if (globalInputObject.KeyCode == toggleKeyCode) then
+        local menuVisibilityLoopState = 0 - 0;
         while true do
-          if (v886 == (1862 - (354 + 1508))) then
-            v59.Visible = not v59.Visible;
-            v52.Visible = v59.Visible;
+          if (menuVisibilityLoopState == (1862 - (354 + 1508))) then
+            mainWindow.Visible = not mainWindow.Visible;
+            backgroundOverlay.Visible = mainWindow.Visible;
             break;
           end
         end
@@ -2484,9 +2484,9 @@ v44.InputBegan:Connect(function(v501, v502)
   end
 end);
 pcall(function()
-  if (v14.CurrentData and v14.CurrentData.Replicate) then
-    v14.CurrentData:Replicate("WeaponInventory");
-    v14.CurrentData:Replicate("CosmeticInventory");
+  if (playerDataController.CurrentData and playerDataController.CurrentData.Replicate) then
+    playerDataController.CurrentData:Replicate("WeaponInventory");
+    playerDataController.CurrentData:Replicate("CosmeticInventory");
   end
 end);
-print("Apollo Made by abyss");
+
